@@ -46,6 +46,16 @@ CLASS_ORDER = [
     "Obesity_Type_III",
 ]
 
+# Readable names for figures (the saved CSV tables keep the raw names)
+CLASS_LABELS = {
+    "Insufficient_Weight": "Insufficient weight",
+    "Normal_Weight": "Normal weight",
+    "Overweight_Level_I": "Overweight level I",
+    "Overweight_Level_II": "Overweight level II",
+    "Obesity_Type_I": "Obesity type I",
+    "Obesity_Type_II": "Obesity type II",
+    "Obesity_Type_III": "Obesity type III",
+}
 
 @click.command()
 @click.option(
@@ -237,13 +247,16 @@ def main(train_data, test_data, results_dir, seed):
     ).reindex(index=CLASS_ORDER, columns=CLASS_ORDER, fill_value=0)
     cm.to_csv(results / "confusion_matrix.csv")
 
-    # Figure: confusion matrix heatmap
-    cm_long = cm.reset_index().melt(
-        id_vars="observed", var_name="predicted", value_name="count"
+    # Figure: confusion matrix heatmap, with readable class names
+    display_order = [CLASS_LABELS[c] for c in CLASS_ORDER]
+    cm_long = (
+        cm.rename(index=CLASS_LABELS, columns=CLASS_LABELS)
+        .reset_index()
+        .melt(id_vars="observed", var_name="predicted", value_name="count")
     )
     base = alt.Chart(cm_long).encode(
-        x=alt.X("predicted:N", sort=CLASS_ORDER, title="Predicted class"),
-        y=alt.Y("observed:N", sort=CLASS_ORDER, title="Observed class"),
+        x=alt.X("predicted:N", sort=display_order, title="Predicted class"),
+        y=alt.Y("observed:N", sort=display_order, title="Observed class"),
     )
     heatmap = base.mark_rect().encode(color=alt.Color("count:Q", title="Count"))
     labels = base.mark_text().encode(
