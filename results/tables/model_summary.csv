@@ -1,0 +1,2 @@
+best_model,best_hyperparameters,cv_macro_f1_mean,cv_macro_f1_sd,train_macro_f1_mean,dummy_cv_macro_f1_mean,test_macro_f1,test_accuracy,dummy_test_macro_f1
+RBF SVC,"{'C': 34.1, 'gamma': 0.853}",0.8036388048488197,0.014201650621803506,1.0,0.04065048870913381,0.7871603902916411,0.7854889589905363,0.04092664092664093

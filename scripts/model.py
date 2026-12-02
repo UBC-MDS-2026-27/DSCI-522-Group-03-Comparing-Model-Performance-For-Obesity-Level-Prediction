@@ -10,7 +10,7 @@ from pathlib import Path
 
 import altair as alt
 import click
-import joblib
+import pickle
 import pandas as pd
 from scipy.stats import loguniform
 from sklearn.base import clone
@@ -86,7 +86,11 @@ CLASS_LABELS = {
 def main(train_data, test_data, results_dir, seed):
     """Select, fit and evaluate the best model."""
     results = Path(results_dir)
-    results.mkdir(parents=True, exist_ok=True)
+    figures_dir = results / "figures"
+    models_dir = results / "models"
+    tables_dir = results / "tables"
+    for folder in (figures_dir, models_dir, tables_dir):
+        folder.mkdir(parents=True, exist_ok=True)
 
     obesity_train = pd.read_csv(train_data)
     obesity_test = pd.read_csv(test_data)
@@ -179,7 +183,7 @@ def main(train_data, test_data, results_dir, seed):
             ),
         }
     comparison = pd.DataFrame(rows).T.rename_axis("model")
-    comparison.to_csv(results / "cv_results.csv")
+    comparison.to_csv(tables_dir / "cv_results.csv")
 
     # Select the tuned model with the highest mean validation macro F1
     # (the dummy is excluded because it is only a baseline)
@@ -228,7 +232,7 @@ def main(train_data, test_data, results_dir, seed):
             }
         ]
     )
-    summary.to_csv(results / "model_summary.csv", index=False)
+    summary.to_csv(tables_dir / "model_summary.csv", index=False)
 
     # Table: per-class precision, recall and F1 on the test set
     report = pd.DataFrame(
@@ -239,13 +243,13 @@ def main(train_data, test_data, results_dir, seed):
     report = report.loc[
         CLASS_ORDER + ["macro avg"], ["precision", "recall", "f1-score", "support"]
     ].rename_axis("class")
-    report.to_csv(results / "test_report.csv")
+    report.to_csv(tables_dir / "test_report.csv")
 
     # Table: confusion matrix (rows observed, columns predicted)
     cm = pd.crosstab(
         y_test, y_pred, rownames=["observed"], colnames=["predicted"]
     ).reindex(index=CLASS_ORDER, columns=CLASS_ORDER, fill_value=0)
-    cm.to_csv(results / "confusion_matrix.csv")
+    cm.to_csv(tables_dir / "confusion_matrix.csv")
 
     # Figure: confusion matrix heatmap, with readable class names
     display_order = [CLASS_LABELS[c] for c in CLASS_ORDER]
@@ -268,14 +272,14 @@ def main(train_data, test_data, results_dir, seed):
         ),
     )
     (heatmap + labels).properties(width=200, height=200).save(
-        results / "confusion_matrix.png", scale_factor=2
+        figures_dir / "confusion_matrix.png", scale_factor=2
     )
 
-    joblib.dump(final_model, results / "final_model.joblib")
+    with open(models_dir / "final_model.pickle", "wb") as f:
+        pickle.dump(final_model, f)
     click.echo(
         f"{best_name}: test macro F1 = {test_f1:.3f}, test accuracy = {test_acc:.3f}"
     )
-
 
 if __name__ == "__main__":
     main()
