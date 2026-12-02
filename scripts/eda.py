@@ -1,0 +1,180 @@
+# eda.py
+# author: Anuoluwapo Akinkunmi
+# date: 2026-12-01
+
+"""Create exploratory data analysis tables and figures from the training data.
+
+Reads the training set written by the split script and saves to the results
+folder: a summary table of the numeric features (.csv) and three figures
+(.png): class balance, numeric features by weight-status category, and the
+share of Obesity Type III across the levels of each categorical feature.
+"""
+
+import os
+
+import altair as alt
+import click
+import pandas as pd
+
+CLASS_ORDER = [
+    "Insufficient_Weight",
+    "Normal_Weight",
+    "Overweight_Level_I",
+    "Overweight_Level_II",
+    "Obesity_Type_I",
+    "Obesity_Type_II",
+    "Obesity_Type_III",
+]
+
+NUMERIC_LABELS = {
+    "Age": "Age (years)",
+    "FCVC": "Vegetable consumption frequency",
+    "NCP": "Number of main meals per day",
+    "CH2O": "Daily water intake",
+    "FAF": "Physical activity frequency",
+    "TUE": "Time using technology devices",
+}
+
+CATEGORICAL_LABELS = {
+    "Gender": "Gender",
+    "family_history_with_overweight": "Family history of overweight",
+    "FAVC": "Frequent high-calorie food",
+    "CAEC": "Eating between meals",
+    "SMOKE": "Smokes",
+    "SCC": "Monitors calorie intake",
+    "CALC": "Alcohol consumption",
+    "MTRANS": "Usual transportation",
+}
+
+
+@click.command()
+@click.option(
+    "--training-data",
+    type=str,
+    required=True,
+    help="Path to the training data CSV (e.g. data/processed/obesity_train.csv).",
+)
+@click.option(
+    "--results-to",
+    type=str,
+    required=True,
+    help="Folder to save the EDA tables and figures in (e.g. results).",
+)
+def main(training_data, results_to):
+    """Create and save the EDA table and figures for the training data."""
+    os.makedirs(results_to, exist_ok=True)
+
+    # The melted data has more than 5,000 rows, so Altair needs VegaFusion
+    alt.data_transformers.enable("vegafusion")
+
+    obesity_train = pd.read_csv(training_data)
+
+    # Table: summary statistics of the numeric features
+    numeric_summary = obesity_train.describe().T.round(2)
+    numeric_summary.to_csv(
+        os.path.join(results_to, "eda_numeric_summary.csv"), index_label="feature"
+    )
+
+    # Figure: class balance of the target
+    class_balance = (
+        alt.Chart(obesity_train)
+        .mark_bar()
+        .encode(
+            x=alt.X("count():Q", title="Number of observations"),
+            y=alt.Y("NObeyesdad:N", sort="-x", title="Weight-status category"),
+        )
+        .properties(
+            width=500,
+            title=alt.TitleParams(
+                "Class balance of weight-status category", anchor="middle"
+            ),
+        )
+    )
+    class_balance.save(
+        os.path.join(results_to, "eda_class_balance.png"), scale_factor=2
+    )
+
+    # Figure: numeric features by weight-status category
+    numeric_melted = obesity_train.melt(
+        id_vars=["NObeyesdad"],
+        value_vars=list(NUMERIC_LABELS.keys()),
+        var_name="feature",
+        value_name="value",
+    )
+    numeric_melted["feature"] = numeric_melted["feature"].map(NUMERIC_LABELS)
+
+    numeric_by_class = (
+        alt.Chart(numeric_melted, width=250, height=180)
+        .mark_boxplot()
+        .encode(
+            x=alt.X("value:Q", title="Feature value"),
+            y=alt.Y("NObeyesdad:N", sort=CLASS_ORDER, title="Weight-status category"),
+        )
+        .facet(facet=alt.Facet("feature:N", title=None), columns=2)
+        .resolve_scale(x="independent")
+        .properties(
+            title=alt.TitleParams(
+                "Distributions of numeric features by weight-status category",
+                anchor="middle",
+            )
+        )
+    )
+    numeric_by_class.save(
+        os.path.join(results_to, "eda_numeric_by_class.png"), scale_factor=2
+    )
+
+    # Figure: share of Obesity Type III across categorical feature levels
+    categorical_melted = obesity_train.melt(
+        id_vars=["NObeyesdad"],
+        value_vars=list(CATEGORICAL_LABELS.keys()),
+        var_name="feature",
+        value_name="level",
+    )
+    categorical_melted["feature"] = categorical_melted["feature"].map(
+        CATEGORICAL_LABELS
+    )
+
+    focus_class = "Obesity_Type_III"
+    focus_label = "Obesity Type III"
+
+    categorical_by_class = (
+        alt.Chart(categorical_melted, width=250, height=120)
+        .transform_calculate(
+            group=f"datum.NObeyesdad == '{focus_class}' ? '{focus_label}' : 'Other categories'",
+            group_order=f"datum.NObeyesdad == '{focus_class}' ? 0 : 1",
+        )
+        .mark_bar()
+        .encode(
+            y=alt.Y("level:N", title=None),
+            x=alt.X(
+                "count():Q",
+                stack="normalize",
+                title="Proportion of observations",
+                axis=alt.Axis(format="%"),
+            ),
+            color=alt.Color(
+                "group:N",
+                scale=alt.Scale(
+                    domain=[focus_label, "Other categories"],
+                    range=["steelblue", "lightgray"],
+                ),
+                title="Weight-status category",
+            ),
+            order=alt.Order("group_order:Q"),
+        )
+        .facet(facet=alt.Facet("feature:N", title=None), columns=2)
+        .resolve_scale(y="independent")
+        .resolve_axis(x="independent")
+        .properties(
+            title=alt.TitleParams(
+                f"Share of {focus_label} by categorical feature", anchor="middle"
+            )
+        )
+    )
+    categorical_by_class.save(
+        os.path.join(results_to, "eda_categorical_by_class.png"), scale_factor=2
+    )
+
+
+if __name__ == "__main__":
+    main()
