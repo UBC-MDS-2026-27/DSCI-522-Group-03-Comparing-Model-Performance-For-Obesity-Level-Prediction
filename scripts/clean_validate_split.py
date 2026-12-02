@@ -60,9 +60,12 @@ def read_and_validate_structure(input_path):
 
     try:
         with input_path.open(encoding="utf-8-sig", newline="") as source:
-            reader = csv.reader(source)
+            # Check List 1: Correct data file format.
+            reader = csv.reader(source, strict=True)
             header = next(reader, [])
-
+            if input_path.suffix.lower() != '.csv':
+                raise click.ClickException(f"Expected a .csv input file, got {input_path.name}.")
+            
             # Check List 2: Correct column names
             missing = expected_columns - set(header)
             unexpected = set(header) - expected_columns
@@ -77,6 +80,7 @@ def read_and_validate_structure(input_path):
             for row in reader:
                 if not any(value.strip() for value in row):
                     raise click.ClickException(f"Empty row at line {reader.line_num}.")
+                
         data = pd.read_csv(input_path, encoding="utf-8-sig")
     except (OSError, UnicodeError, csv.Error, pd.errors.ParserError) as error:
         raise click.ClickException(f"Could not read CSV: {error}") from error
