@@ -4,10 +4,11 @@
 
 """Create exploratory data analysis tables and figures from the training data.
 
-Reads the training set written by the split script and saves to the results
-folder: a summary table of the numeric features (.csv) and three figures
-(.png): class balance, numeric features by weight-status category, and the
-share of Obesity Type III across the levels of each categorical feature.
+Reads the training set written by the split script and saves the table to
+results/tables/ and the figures to results/figures/folder: a summary table 
+of the numeric features (.csv) and three figures (.png): class balance, numeric 
+features by weight-status category, and the share of Obesity Type III across 
+the levels of each categorical feature.
 """
 
 import os
@@ -58,11 +59,15 @@ CATEGORICAL_LABELS = {
     "--results-to",
     type=str,
     required=True,
-    help="Folder to save the EDA tables and figures in (e.g. results).",
+    help="Folder to save results in: tables go to <folder>/tables/ and figures to <folder>/figures/ (e.g. results).",
 )
 def main(training_data, results_to):
     """Create and save the EDA table and figures for the training data."""
-    os.makedirs(results_to, exist_ok=True)
+    figures_dir = os.path.join(results_to, "figures")
+    tables_dir = os.path.join(results_to, "tables")
+    os.makedirs(figures_dir, exist_ok=True)
+    os.makedirs(tables_dir, exist_ok=True)
+    
 
     # The melted data has more than 5,000 rows, so Altair needs VegaFusion
     alt.data_transformers.enable("vegafusion")
@@ -72,7 +77,7 @@ def main(training_data, results_to):
     # Table: summary statistics of the numeric features
     numeric_summary = obesity_train.describe().T.round(2)
     numeric_summary.to_csv(
-        os.path.join(results_to, "eda_numeric_summary.csv"), index_label="feature"
+        os.path.join(tables_dir, "eda_numeric_summary.csv"), index_label="feature"
     )
 
     # Figure: class balance of the target
@@ -91,7 +96,7 @@ def main(training_data, results_to):
         )
     )
     class_balance.save(
-        os.path.join(results_to, "eda_class_balance.png"), scale_factor=2
+        os.path.join(figures_dir, "eda_class_balance.png"), scale_factor=2
     )
 
     # Figure: numeric features by weight-status category
@@ -120,7 +125,7 @@ def main(training_data, results_to):
         )
     )
     numeric_by_class.save(
-        os.path.join(results_to, "eda_numeric_by_class.png"), scale_factor=2
+        os.path.join(figures_dir, "eda_numeric_by_class.png"), scale_factor=2
     )
 
     # Figure: share of Obesity Type III across categorical feature levels
@@ -172,7 +177,7 @@ def main(training_data, results_to):
         )
     )
     categorical_by_class.save(
-        os.path.join(results_to, "eda_categorical_by_class.png"), scale_factor=2
+        os.path.join(figures_dir, "eda_categorical_by_class.png"), scale_factor=2
     )
 
 
