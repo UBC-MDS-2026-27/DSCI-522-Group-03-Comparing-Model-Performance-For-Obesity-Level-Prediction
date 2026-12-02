@@ -3,12 +3,6 @@
 The UCI Machine Learning Repository distributes this dataset as a zip archive.
 This script downloads the archive, extracts the single CSV file inside it, and
 writes that file unchanged to the path given by --write-to.
-
-Example (run from the root of the repository):
-
-    python scripts/download_data.py \
-        --url https://archive.ics.uci.edu/static/public/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition.zip \
-        --write-to data/raw/obesity_raw.csv
 """
 
 import io
@@ -34,9 +28,18 @@ import requests
 )
 def main(url, write_to):
     """Download the zipped dataset from URL and save its CSV file to WRITE_TO."""
-    response = requests.get(url, timeout=60)
-    response.raise_for_status()
+    # Stop with an error if the download failed (e.g., a wrong URL or no connection)
+    try:
+        response = requests.get(url, timeout=60)
+        response.raise_for_status()
+    except requests.exceptions.RequestException as error:
+        raise click.ClickException(f"Could not download {url}: {error}")
 
+    # Stop if --write-to is not a .csv file path
+    if Path(write_to).suffix != ".csv":
+        raise click.ClickException(f"--write-to must be a path ending in .csv, but got {write_to}.")
+
+    # extract the single CSV file from the zip archive and write it to disk
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         csv_files = [name for name in archive.namelist() if name.endswith(".csv")]
         if len(csv_files) != 1:
