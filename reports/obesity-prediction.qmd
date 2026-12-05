@@ -37,11 +37,13 @@ We compared a dummy classifier, logistic regression, and a support vector classi
 
 # Introduction
 
-Researchers have used machine learning to classify weight status from information such as eating habits and physical measurements (Kaur et al. 2022; Solomon et al. 2023). Using the University of California, Irvine (UCI) Obesity Levels dataset, Zhang (2025) compared model performance with and without height and weight. In our study, we focus on how well demographic, family history, and lifestyle features predict weight status when those two measurements are excluded.
+Overweight and obesity are linked to type 2 diabetes, cardiovascular disease, and several cancers (World Health Organization 2026), so knowing a person's weight status matters for health. Weight status is normally assessed from measured height and weight, which requires an in-person measurement. Questionnaires about background and daily habits are cheaper to collect and can be completed online by many more people. If survey answers alone predict weight status well, questionnaires could help flag people who may benefit from follow-up where measurements are unavailable.
+
+Researchers have used machine learning to classify weight status from information such as eating habits and physical measurements (Kaur et al. 2022; Solomon et al. 2023). Using the University of California, Irvine (UCI) Obesity Levels dataset, Zhang (2025) compared model performance with and without height and weight. In our study, we focus on how well demographic, family history, and lifestyle features predict weight status when those two measurements are excluded. This makes the question more meaningful: the weight-status categories are defined from body mass index (BMI), which is calculated from height and weight, so a model given those measurements can almost recover the label directly, whereas survey answers show whether background and habits carry information about weight status on their own.
 
 Our research question is: **How well can demographic, family history, and lifestyle features predict seven weight-status categories when height and weight are excluded, and which classifier performs best?** We compare logistic regression and a support vector classifier with a radial basis function kernel (RBF SVC) against a dummy classifier. This comparison lets us assess whether using the survey features improves predictions over a simple baseline and whether the two fitted models differ in predictive performance.
 
-We use the UCI Obesity Levels dataset (UCI Machine Learning Repository 2019), which contains 2,111 individual-level records based on an online survey conducted in Colombia, Mexico, and Peru. The predictors include demographic characteristics, family history of overweight, and lifestyle factors such as eating habits and physical activity. The response is the recorded weight-status category, ranging from insufficient weight to obesity type III.
+We use the UCI Obesity Levels dataset (UCI Machine Learning Repository 2019), which contains 2,111 individual-level records based on an online survey conducted in Colombia, Mexico, and Peru. The predictors include demographic characteristics, family history of overweight, and lifestyle factors such as eating habits and physical activity. The response is the recorded weight-status category, assigned from BMI, ranging from insufficient weight to obesity type III.
 
 # Methods
 
@@ -527,6 +529,8 @@ Kaur, Rajdeep, Rakesh Kumar, and Meenu Gupta. 2022. "Predicting Risk of Obesity 
 Mendoza Palechor, Fabio, and Alexis de la Hoz Manotas. 2019. "Dataset for Estimation of Obesity Levels Based on Eating Habits and Physical Condition in Individuals from Colombia, Peru and Mexico." *Data in Brief* 25: 104344. https://doi.org/10.1016/j.dib.2019.104344.
 
 Solomon, Dahlak Daniel, Shakir Khan, Sonia Garg, et al. 2023. "Hybrid Majority Voting: Prediction and Classification Model for Obesity." *Diagnostics* 13 (15): 2610. https://doi.org/10.3390/diagnostics13152610.
+
+World Health Organization. 2026. "Obesity and overweight." https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight.
 
 Zhang, Junyuan. 2025. "Machine Learning Analysis of Obesity Levels Based on Lifestyle and Physical Features." *Theoretical and Natural Science* 135: 90–98. https://doi.org/10.54254/2753-8818/2025.AU27039.
 
