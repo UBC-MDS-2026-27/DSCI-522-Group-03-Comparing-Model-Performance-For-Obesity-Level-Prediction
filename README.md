@@ -74,7 +74,7 @@ docker compose run --rm analysis-env uv run python scripts/download_data.py --ur
 Next, clean and validate the data, and split them into training and test sets. If the data fail a validation check, this script stops with an error:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input data/raw/obesity_raw.csv --train-out data/processed/obesity_train.csv --test-out data/processed/obesity_test.csv --seed 522
+docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input data/raw/obesity_raw.csv --train-out data/processed/obesity_train.csv --test-out data/processed/obesity_test.csv
 ```
 
 Then create the tables and figures for the exploratory data analysis:
@@ -86,7 +86,7 @@ docker compose run --rm analysis-env uv run python scripts/eda.py --training-dat
 Finally, compare the classifiers with cross-validation, fit the best one on the training data, and evaluate it on the test data:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/model.py --train-data data/processed/obesity_train.csv --test-data data/processed/obesity_test.csv --results-dir results --seed 522
+docker compose run --rm analysis-env uv run python scripts/model.py --train-data data/processed/obesity_train.csv --test-data data/processed/obesity_test.csv --results-dir results
 ```
 
 The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
