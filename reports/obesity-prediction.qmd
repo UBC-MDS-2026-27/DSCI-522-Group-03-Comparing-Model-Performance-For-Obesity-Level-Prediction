@@ -1,39 +1,29 @@
 ---
 title: "Comparing model performances for predicting obesity levels"
 author: "Anuoluwapo Akinkunmi, Raghav Haralalka, Sebastian Tenorio, Han Bao"
-date: "2026/11/21"
+date: today
+date-format: "YYYY-MM-DD"
 jupyter: python3
 ---
 
 ```{python}
+# | label: load-libraries-and-tables
+# | echo: False
 # import libraries
-import os
-import numpy as np
 import pandas as pd
-import requests
-import zipfile
-import altair as alt
-from sklearn import set_config
-from sklearn.model_selection import train_test_split
-from sklearn.compose import make_column_transformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder, OrdinalEncoder
-from sklearn.base import clone
-from sklearn.dummy import DummyClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.svm import SVC
-from sklearn.pipeline import make_pipeline
-from sklearn.model_selection import cross_validate, StratifiedKFold, RandomizedSearchCV
-from sklearn.metrics import f1_score, accuracy_score, classification_report
-from scipy.stats import loguniform
-alt.data_transformers.enable('vegafusion')
 
-# png, so the charts also show in the PDF
-_ = alt.renderers.enable("png", scale_factor=2)
+# load tables
+obesity_train = pd.read_csv("../data/processed/obesity_train.csv")
+class_balance = pd.read_csv("../results/tables/eda_class_balance.csv", index_col=0)
+comparison = pd.read_csv("../results/tables/cv_results.csv", index_col = 0)
+model_summary = pd.read_csv("../results/tables/model_summary.csv")
+report = pd.read_csv("../results/tables/test_report.csv", index_col = 0)
+confusion_stats = pd.read_csv("../results/tables/confusion_matrix.csv", index_col = 0)
 ```
 
 # Summary
 
-We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (0.804), followed by logistic regression (0.563) and the dummy classifier (0.041). On the held-out test set, the RBF SVC achieved a macro F1 score of 0.787, compared with 0.041 for the dummy classifier, and correctly classified 498 of 634 records (78.5%). Performance varied across categories. Of the 139 records the model predicted as normal weight, only 67 were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model's performance on independently collected survey data remains uncertain.
+We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (`{python} f"{comparison.loc["RBF SVC", "Validation macro F1 (mean)"]:.3}"`), followed by logistic regression (`{python} f"{comparison.loc["Logistic Regression", "Validation macro F1 (mean)"]:.3}"`) and the dummy classifier (`{python} f"{comparison.loc["Dummy", "Validation macro F1 (mean)"]:.3}"`). On the held-out test set, the RBF SVC achieved a macro F1 score of `{python} f"{model_summary.loc[0, "test_macro_f1"]:.3}"`, compared with `{python} f"{model_summary.loc[0, "dummy_test_macro_f1"]:.3}"` for the dummy classifier, and correctly classified `{python} f"{model_summary.loc[0, "n_test_correct"]}"` of `{python} f"{model_summary.loc[0, "n_test"]}"` records (`{python} f"{model_summary.loc[0, "test_accuracy"]:.1%}"`). Performance varied across categories. Of the `{python} int(confusion_stats["Normal_Weight"].sum())` records the model predicted as normal weight, only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model's performance on independently collected survey data remains uncertain.
 
 # Introduction
 
@@ -50,179 +40,20 @@ We use the UCI Obesity Levels dataset (UCI Machine Learning Repository 2019), wh
 ## Data
 We used the Estimation of Obesity Levels Based on Eating Habits and Physical Condition dataset from the UCI Machine Learning Repository (UCI Machine Learning Repository 2019; Mendoza Palechor and de la Hoz Manotas 2019), published under the Creative Commons Attribution 4.0 International (CC BY 4.0) license. The code below downloads the original archive into data/raw/, extracts the data file, and removes the archive. The download is skipped if the data file already exists, allowing the report to be re-rendered without downloading it again. Each row represents an individual’s survey responses on demographics, family history, eating habits, and physical condition, along with a weight-status category; approximately 77% of the records are synthetic, generated by the authors to balance the classes. The dataset contains no missing values, so no rows were removed or imputed. Since the authors assigned weight-status categories based on BMI calculated from height and weight, we removed both variables to prevent data leakage and ensure models learn from survey and lifestyle information rather than directly recovering the label from its definition. We then split the data into stratified training (70%) and test (30%) sets using a fixed random seed to preserve class proportions and ensure reproducibility. Both sets were saved to data/processed/. All exploratory analysis, preprocessing, and model selection were performed using only the training set, reserving the test set for final evaluation.
 
-
-```{python}
-# Create the data folders if they don't exist
-os.makedirs("../data/raw", exist_ok=True)
-os.makedirs("../data/processed", exist_ok=True)
-
-csv_path = "../data/raw/ObesityDataSet_raw_and_data_sinthetic.csv"
-
-# Download data as zip and extract
-# This archive (UCI "Estimation of Obesity Levels Based On Eating Habits and Physical Condition") also contains ObesityDataSet_raw_and_data_sinthetic.csv
-if not os.path.exists(csv_path):
-    url = (
-        "https://archive.ics.uci.edu/static/public/544/"
-        "estimation+of+obesity+levels+based+on+eating+habits+"
-        "and+physical+condition.zip"
-    )
-    zip_path = "../data/raw/obesity_levels.zip"
-
-    response = requests.get(url)
-    response.raise_for_status()
-    with open(zip_path, "wb") as f:
-        f.write(response.content)
-
-    with zipfile.ZipFile(zip_path, "r") as zip_ref:
-        zip_ref.extractall("../data/raw")
-
-    os.remove(zip_path)
-
-# Read in data
-obesity = pd.read_csv(csv_path).drop(columns=["Height","Weight"])
-```
-
-
-```{python}
-# Do the train/test split and save the results to data/processed/
-set_config(transform_output="pandas")
-
-# split the data into training (70%) and test (30%) sets
-obesity_train, obesity_test = train_test_split(
-    obesity, train_size=0.70, stratify=obesity["NObeyesdad"], random_state=522
-)
-
-obesity_train.to_csv("../data/processed/obesity_train.csv", index=False)
-obesity_test.to_csv("../data/processed/obesity_test.csv", index=False)
-```
-
 ## Exploratory data analysis
 This section describes how we explored the training data. We first summarized the numeric features in the training set (@tbl-numeric-summary), checked the balance of the seven weight-status categories (@fig-class-balance), and compared the distribution of each feature across categories (@fig-numeric-by-class and @fig-categorical-by-class).
 
 ```{python}
 #| label: tbl-numeric-summary
 #| tbl-cap: "Summary statistics of the numeric features in the training set."
-obesity_train.describe().T.round(2)
+obesity_train.describe().T.round(3)
 ```
 
-```{python}
-#| label: fig-class-balance
-#| fig-cap: "Number of training-set observations in each weight-status category."
+![Number of training-set observations in each weight-status category.](../results/figures/eda_class_balance.png){#fig-class-balance}
 
-class_order = [
-    "Insufficient_Weight", "Normal_Weight",
-    "Overweight_Level_I", "Overweight_Level_II",
-    "Obesity_Type_I", "Obesity_Type_II", "Obesity_Type_III",
-]
+![Distributions of the numeric features in the training set by weight-status category.](../results/figures/eda_numeric_by_class.png){#fig-numeric-by-class}
 
-alt.Chart(obesity_train).mark_bar().encode(
-    x=alt.X("count():Q", title="Number of observations"),
-    y=alt.Y("NObeyesdad:N",sort = "-x", title="Weight-status category"),
-).properties(width=500,
-    title=alt.TitleParams(
-    "Class balance of weight-status category",
-    anchor="middle",
-    )
-)
-```
-
-```{python}
-#| label: fig-numeric-by-class
-#| fig-cap: "Distributions of the numeric features in the training set by weight-status category."
-
-feature_labels = {
-    "Age": "Age (years)",
-    "FCVC": "Vegetable consumption frequency",
-    "NCP": "Number of main meals per day",
-    "CH2O": "Daily water intake",
-    "FAF": "Physical activity frequency",
-    "TUE": "Time using technology devices",
-}
-
-# melt for plotting via facets
-obesity_train_melted = obesity_train.melt(
-    id_vars=["NObeyesdad"],
-    value_vars=list(feature_labels.keys()),
-    var_name="feature",
-    value_name="value",
-)
-obesity_train_melted["feature"] = obesity_train_melted["feature"].map(feature_labels)
-
-alt.Chart(obesity_train_melted, width=250, height=180).mark_boxplot().encode(
-    x=alt.X("value:Q", title="Feature value"),
-    y=alt.Y("NObeyesdad:N", sort=class_order, title="Weight-status category"),
-).facet(
-    facet=alt.Facet("feature:N", title = None),
-    columns=2,
-).resolve_scale(
-    x="independent"
-).properties(
-    title=alt.TitleParams(
-    "Distributions of numeric features by weight-status category",
-    anchor="middle"
-    )
-)
-```
-
-```{python}
-#| label: fig-categorical-by-class
-#| fig-cap: "Proportion of training-set observations classified as Obesity Type III within each level of the categorical features. All other weight-status categories are shown in grey."
-cat_labels = {
-    "Gender": "Gender",
-    "family_history_with_overweight": "Family history of overweight",
-    "FAVC": "Frequent high-calorie food",
-    "CAEC": "Eating between meals",
-    "SMOKE": "Smokes",
-    "SCC": "Monitors calorie intake",
-    "CALC": "Alcohol consumption",
-    "MTRANS": "Usual transportation",
-}
-
-obesity_train_cat = obesity_train.melt(
-    id_vars=["NObeyesdad"],
-    value_vars=list(cat_labels.keys()),
-    var_name="feature",
-    value_name="level",
-)
-obesity_train_cat["feature"] = obesity_train_cat["feature"].map(cat_labels)
-
-focus_class = "Obesity_Type_III"    
-focus_label = "Obesity Type III"    
-
-alt.Chart(obesity_train_cat, width=250, height=120).transform_calculate(
-    group=f"datum.NObeyesdad == '{focus_class}' ? '{focus_label}' : 'Other categories'",
-    group_order=f"datum.NObeyesdad == '{focus_class}' ? 0 : 1",
-).mark_bar().encode(
-    y=alt.Y("level:N", title=None),
-    x=alt.X(
-        "count():Q",
-        stack="normalize",
-        title="Proportion of observations",
-        axis=alt.Axis(format="%"),
-    ),
-    color=alt.Color(
-        "group:N",
-        scale=alt.Scale(
-            domain=[focus_label, "Other categories"],
-            range=["steelblue", "lightgray"],
-        ),
-        title="Weight-status category",
-    ),
-    order=alt.Order("group_order:Q"),
-).facet(
-    facet=alt.Facet("feature:N", title=None),
-    columns=2,
-).resolve_scale(
-    y="independent"
-).resolve_axis(
-    x="independent"
-).properties(
-    title=alt.TitleParams(
-        f"Share of {focus_label} by categorical feature",
-        anchor="middle",
-    )
-)
-```
+![Proportion of training-set observations classified as Obesity Type III within each level of the categorical features. All other weight-status categories are shown in grey.](../results/figures/eda_categorical_by_class.png){#fig-categorical-by-class}
 
 Exploratory data analysis shows that age, physical activity frequency, gender and family history of overweight vary most across weight-status categories, while most other features overlap considerably between categories. The seven categories are roughly balanced. Obesity Type III stands out as almost all of these observations are female, report a family history of overweight and give the same answers on several survey questions, which likely reflects the synthetic records in the data set and may make this category unusually easy to predict.
 
@@ -236,120 +67,25 @@ The analysis was carried out using the Python programming language (Van Rossum a
 
 Before modelling, we prepared the features so that all three classifiers could use them. The numeric features (age, vegetable consumption frequency, number of main meals, daily water intake, physical activity frequency, and time spent using technology devices) were standardized to have a mean of zero and a standard deviation of one, because logistic regression and support vector classifiers are sensitive to the scale of their inputs. Several of these features were originally recorded on short integer scales, but most values in the dataset are not whole numbers because of the synthetic records, so we treated them as continuous rather than categorical. The binary features (gender, family history of overweight, frequent consumption of high-calorie food, smoking, and calorie monitoring) were each converted to a single 0/1 indicator. Eating between meals and alcohol consumption were ordinal encoded from least to most frequent ("no", "sometimes", "frequently", "always") to preserve their natural order, and the usual mode of transportation was one-hot encoded because its categories have no order, ignoring any category not seen during training. All preprocessing steps were combined with each model in a pipeline, so that they were learned only from the training data within each cross-validation fold and no information from the test data influenced the preprocessing.
 
-
-```{python}
-# Preprocessing plan: standardize numeric features, one-hot encode binary and categorical features, and ordinal encode the two frequency features. The frequency features are ordered from least to most frequent.
-
-# Reading the saved training and testing dataset files if dataframes not in memory
-if "obesity_train" not in globals() or "obesity_test" not in globals():
-    obesity_train = pd.read_csv("../data/processed/obesity_train.csv")
-    obesity_test = pd.read_csv("../data/processed/obesity_test.csv")
-
-# Group features by how they should be transformed
-numeric_features = ["Age", "FCVC", "NCP", "CH2O", "FAF", "TUE"]
-binary_features = ["Gender", "family_history_with_overweight", "FAVC", "SMOKE", "SCC"]
-ordinal_features = ["CAEC", "CALC"]
-categorical_features = ["MTRANS"]
-
-# Order of the frequency categories (least to most)
-frequency_levels = ["no", "Sometimes", "Frequently", "Always"]
-
-# Make a column transformer that applies the appropriate transformation to each group of features. The remainder="passthrough" argument means that any features not listed in the groups will be passed through unchanged. 
-obesity_preprocessor = make_column_transformer(
-    (StandardScaler(), numeric_features),
-    (OneHotEncoder(drop="if_binary", dtype=int, sparse_output=False), binary_features),
-    (OrdinalEncoder(categories=[frequency_levels, frequency_levels]), ordinal_features),
-    (OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features),
-    remainder="passthrough"
-)
-
-# Fit on training data only, then transform both training and test data and save the results
-obesity_preprocessor.fit(obesity_train)
-scaled_obesity_train = obesity_preprocessor.transform(obesity_train)
-scaled_obesity_test = obesity_preprocessor.transform(obesity_test)
-
-scaled_obesity_train.to_csv("../data/processed/processed_obesity_train.csv", index=False)
-scaled_obesity_test.to_csv("../data/processed/processed_obesity_test.csv", index=False)
-```
-
 ## Model Selection
 
 ### Defining the models
 
 We compare three classifiers. The **Dummy Classifier** always predicts the most frequent class and serves as our baseline. **Logistic Regressor** model is a fast and interpretable linear model, while the **RBF Support Vector Classifier (SVC)** can learn non-linear decision boundaries. Every model is placed in a pipeline with the preprocessor defined above, so that during cross-validation the preprocessing is fitted only on the training folds and no information from the validation folds leaks into the encodings.
 
-```{python}
-#| label: define-models
-
-# Splitting the features and target
-X_train = obesity_train.drop(columns="NObeyesdad")
-y_train = obesity_train["NObeyesdad"]
-X_test = obesity_test.drop(columns="NObeyesdad")
-y_test = obesity_test["NObeyesdad"]
-
-# Defining the models
-models = {
-    "Dummy": DummyClassifier(random_state=522),
-    "Logistic Regression": LogisticRegression(max_iter=2000, random_state=522),
-    "RBF SVC": SVC(random_state=522),
-}
-
-# clone() gives each pipeline its own unfitted copy of the preprocessor
-pipelines = {
-    name: make_pipeline(clone(obesity_preprocessor), model)
-    for name, model in models.items()
-}
-```
-
 ### Evaluation Metric
 
-We select models using the **macro-averaged F1 score**. The F1 score combines precision and recall for a single class, and the macro average weights all seven weight-status classes equally, so a model that performs poorly on any one class is penalized. We also report accuracy as a more familiar secondary measure, but all model selection decisions use macro F1 only. @tbl-class-balance shows the training class proportions, which range from `{python} f"{y_train.value_counts(normalize=True).min():.1%}"` to `{python} f"{y_train.value_counts(normalize=True).max():.1%}"`. The classes are close to balanced, so accuracy is not dominated by any single class, but macro F1 can still reveal weaknesses on individual classes that accuracy would hide.
+We select models using the **macro-averaged F1 score**. The F1 score combines precision and recall for a single class, and the macro average weights all seven weight-status classes equally, so a model that performs poorly on any one class is penalized. We also report accuracy as a more familiar secondary measure, but all model selection decisions use macro F1 only. @tbl-class-balance shows the training class proportions, which range from `{python} f"{class_balance['proportion'].min():.1%}"` to `{python} f"{class_balance['proportion'].max():.1%}"`. The classes are close to balanced, so accuracy is not dominated by any single class, but macro F1 can still reveal weaknesses on individual classes that accuracy would hide.
 
 ```{python}
 #| label: tbl-class-balance
 #| tbl-cap: "Proportion of each weight-status class in the training set."
-
-SCORING = {"f1_macro": "f1_macro", "accuracy": "accuracy"}  # selection uses f1_macro
-
-# Same shuffled, stratified folds for every model
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=522)
-
-y_train.value_counts(normalize=True).round(3).rename("proportion").to_frame()
+class_balance.round(3)
 ```
 
 ### Cross Validation and Hyperparameter Tuning
 
 All model comparisons use five-fold stratified cross-validation on the training set only. The dummy classifier has no hyperparameters to tune, so we cross-validate it directly. For logistic regression and the support vector classifier, we use a randomized hyperparameter search with 20 sampled candidates each, scored by validation macro F1. Both models' regularization strength (C) and the support vector classifier's kernel width (gamma) can matter across several orders of magnitude, so we sample them from log-uniform distributions. Random search covers this continuous range at a fixed cost and avoids committing to a coarse grid of values. Once each search is complete, its best candidate is refitted on the whole training set. The test set is not used at this stage.
-
-```{python}
-#| label: tune-models
-
-CV_KWARGS = dict(cv=cv, scoring=SCORING, return_train_score=True)
-
-# Baseline: cross-validated directly
-dummy_cv = cross_validate(
-    pipelines["Dummy"], X_train, y_train,
-    **CV_KWARGS
-)
-
-# Search spaces (pipeline step name + "__" + parameter name)
-param_dists = {
-    "Logistic Regression": {"logisticregression__C": loguniform(1e-3, 1e2)},
-    "RBF SVC": {
-        "svc__C": loguniform(1e-2, 1e3),
-        "svc__gamma": loguniform(1e-3, 1e1),
-    },
-}
-
-searches = {}
-for name, dist in param_dists.items():
-    searches[name] = RandomizedSearchCV(
-        pipelines[name], dist,
-        n_iter=20, refit="f1_macro", random_state=522,
-        **CV_KWARGS
-    )
-    searches[name].fit(X_train, y_train)
-```
 
 # Results
 
@@ -360,33 +96,10 @@ for name, dist in param_dists.items():
 ```{python}
 #| label: tbl-cv-results
 #| tbl-cap: "Five-fold cross-validation results on the training set (mean and standard deviation across folds)."
-
-rows = {
-    "Dummy": {
-        "Validation macro F1 (mean)": dummy_cv["test_f1_macro"].mean(),
-        "Validation macro F1 (SD)": dummy_cv["test_f1_macro"].std(),
-        "Training macro F1 (mean)": dummy_cv["train_f1_macro"].mean(),
-        "Validation accuracy (mean)": dummy_cv["test_accuracy"].mean(),
-        "Best hyperparameters": "none",
-    }
-}
-for name, s in searches.items():
-    i, r = s.best_index_, s.cv_results_
-    rows[name] = {
-        "Validation macro F1 (mean)": r["mean_test_f1_macro"][i],
-        "Validation macro F1 (SD)": r["std_test_f1_macro"][i],
-        "Training macro F1 (mean)": r["mean_train_f1_macro"][i],
-        "Validation accuracy (mean)": r["mean_test_accuracy"][i],
-        "Best hyperparameters": str(
-            {k.split("__")[-1]: float(f"{v:.3g}") for k, v in s.best_params_.items()}
-        ),
-    }
-
-comparison = pd.DataFrame(rows).T
-comparison.round(4)
+comparison.round(3)
 ```
 
-The dummy baseline reaches a validation macro F1 of only `{python} f"{dummy_cv['test_f1_macro'].mean():.3f}"`, so the survey responses carry predictive information beyond the class frequencies. The support vector classifier clearly outperforms logistic regression, with a mean validation macro F1 of `{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (mean)']:.3f}"` compared with `{python} f"{comparison.loc['Logistic Regression', 'Validation macro F1 (mean)']:.3f}"`. This difference of `{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (mean)'] - comparison.loc['Logistic Regression', 'Validation macro F1 (mean)']:.3f}"` is more than ten times the fold standard deviation of either model (`{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (SD)']:.3f}"` for the support vector classifier and `{python} f"{comparison.loc['Logistic Regression', 'Validation macro F1 (SD)']:.3f}"` for logistic regression), so the gap cannot be explained by fold-to-fold variation. Validation accuracy shows the same ordering.
+The dummy baseline reaches a validation macro F1 of only `{python} f"{comparison.loc['Dummy', 'Validation macro F1 (mean)']:.3f}"`, so the survey responses carry predictive information beyond the class frequencies. The support vector classifier clearly outperforms logistic regression, with a mean validation macro F1 of `{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (mean)']:.3f}"` compared with `{python} f"{comparison.loc['Logistic Regression', 'Validation macro F1 (mean)']:.3f}"`. This difference of `{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (mean)'] - comparison.loc['Logistic Regression', 'Validation macro F1 (mean)']:.3f}"` is more than ten times the fold standard deviation of either model (`{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (SD)']:.3f}"` for the support vector classifier and `{python} f"{comparison.loc['Logistic Regression', 'Validation macro F1 (SD)']:.3f}"` for logistic regression), so the gap cannot be explained by fold-to-fold variation. Validation accuracy shows the same ordering.
 
 The training scores help explain this difference. Logistic regression's training macro F1 (`{python} f"{comparison.loc['Logistic Regression', 'Training macro F1 (mean)']:.3f}"`) is close to its validation score, which suggests that a linear model cannot capture the structure in these features. The support vector classifier, on the other hand, fits the training data almost perfectly (training macro F1 of `{python} f"{comparison.loc['RBF SVC', 'Training macro F1 (mean)']:.3f}"`), so it overfits to some degree. Even so, it generalizes much better to the validation folds than logistic regression does.
 
@@ -396,21 +109,10 @@ We select the tuned model with the highest mean validation macro F1. The dummy i
 
 ```{python}
 #| label: select-best-model
-
-best_name = max(searches, key=lambda n: searches[n].best_score_)
-best_search = searches[best_name]
-i = best_search.best_index_
-
-best_cv_f1 = best_search.best_score_
-best_cv_sd = best_search.cv_results_["std_test_f1_macro"][i]
-best_train_f1 = best_search.cv_results_["mean_train_f1_macro"][i]
-best_params = {k.split("__")[-1]: float(f"{v:.3g}") for k, v in best_search.best_params_.items()}
-dummy_f1 = dummy_cv["test_f1_macro"].mean()
-
-print(best_name, best_params)
+model_summary[["best_model", "best_hyperparameters"]]
 ```
 
-The selected model is **`{python} best_name`**, with a mean validation macro F1 of `{python} f"{best_cv_f1:.3f}"` (SD `{python} f"{best_cv_sd:.3f}"` across folds) against `{python} f"{dummy_f1:.3f}"` for the dummy baseline. Its training macro F1 is `{python} f"{best_train_f1:.3f}"`, so the gap between training and validation scores is `{python} f"{best_train_f1 - best_cv_f1:.3f}"`. The selected hyperparameters are `{python} str(best_params)`. 
+The selected model is **`{python} model_summary.loc[0, "best_model"]`**, with a mean validation macro F1 of `{python} f"{model_summary.loc[0, "cv_macro_f1_mean"]:.3f}"` (SD `{python} f"{model_summary.loc[0, "cv_macro_f1_sd"]:.3f}"` across folds) against `{python} f"{comparison.loc['Dummy', 'Validation macro F1 (mean)']:.3f}"` for the dummy baseline. Its training macro F1 is `{python} f"{model_summary.loc[0, "train_macro_f1_mean"]:.3f}"`, so the gap between training and validation scores is `{python} f"{model_summary.loc[0, "train_macro_f1_mean"] - model_summary.loc[0, "cv_macro_f1_mean"]:.3f}"`. The selected hyperparameters are `{python} str(model_summary.loc[0, "best_hyperparameters"])`. 
 
 ## Fit and Test
 
@@ -418,103 +120,36 @@ Having chosen the model and its hyperparameters using training data only, we fit
 
 ```{python}
 #| label: final-fit-and-test
-
-# Final fit: best pipeline + best hyperparameters, fitted on all training data
-final_model = clone(pipelines[best_name]).set_params(**best_search.best_params_)
-final_model.fit(X_train, y_train)
-
-# One-time evaluation on the held-out test set
-y_pred = final_model.predict(X_test)
-test_f1 = f1_score(y_test, y_pred, average="macro")
-test_acc = accuracy_score(y_test, y_pred)
-
-# Baseline on the same test set, for context only (not used for selection)
-dummy_test_f1 = f1_score(
-    y_test, clone(pipelines["Dummy"]).fit(X_train, y_train).predict(X_test), average="macro"
-)
-
-print(f"{best_name}: test macro F1 = {test_f1:.3f}, test accuracy = {test_acc:.3f}")
+model_summary[["best_model", "test_macro_f1", "test_accuracy"]]
 ```
 
 ## Final Results
 
-On the test set, the final **`{python} best_name`** model achieves a macro F1 of **`{python} f"{test_f1:.3f}"`** and an accuracy of `{python} f"{test_acc:.3f}"`, compared with a macro F1 of `{python} f"{dummy_test_f1:.3f}"` for the dummy baseline. This is close to the cross-validated estimate of `{python} f"{best_cv_f1:.3f}"`, a difference of `{python} f"{test_f1 - best_cv_f1:+.3f}"`. @tbl-test-report gives per-class performance, and @fig-confusion shows which classes are confused.
+On the test set, the final **`{python} model_summary.loc[0, "best_model"]`** model achieves a macro F1 of **`{python} f"{model_summary.loc[0, "test_macro_f1"]:.3f}"`** and an accuracy of `{python} f"{model_summary.loc[0, "test_accuracy"]:.3f}"`, compared with a macro F1 of `{python} f"{model_summary.loc[0, "dummy_test_macro_f1"]:.3f}"` for the dummy baseline. This is close to the cross-validated estimate of `{python} f"{model_summary.loc[0, "cv_macro_f1_mean"]:.3f}"`, a difference of `{python} f"{model_summary.loc[0, "test_macro_f1"] - model_summary.loc[0, "cv_macro_f1_mean"]:+.3f}"`. @tbl-test-report gives per-class performance, and @fig-confusion shows which classes are confused.
 
 ```{python}
 #| label: tbl-test-report
 #| tbl-cap: "Per-class precision, recall and F1 on the held-out test set."
-
-order = ["Insufficient_Weight", "Normal_Weight", "Overweight_Level_I",
-         "Overweight_Level_II", "Obesity_Type_I", "Obesity_Type_II", "Obesity_Type_III"]
-
-report = pd.DataFrame(
-    classification_report(y_test, y_pred, labels=order, output_dict=True, zero_division=0)
-).T
-report.loc[order + ["macro avg"], ["precision", "recall", "f1-score", "support"]].round(3)
+report
 ```
 
-```{python}
-#| label: fig-confusion
-#| fig-cap: "Confusion matrix on the held-out test set. Rows are observed classes and columns are predicted classes, ordered from lowest to highest weight status."
-
-cm = pd.crosstab(y_test, y_pred, rownames=["observed"], colnames=["predicted"]).reindex(
-    index=order, columns=order, fill_value=0
-)
-cm_long = cm.reset_index().melt(id_vars="observed", var_name="predicted", value_name="count")
-
-base = alt.Chart(cm_long).encode(
-    x=alt.X("predicted:N", sort=order, title="Predicted class"),
-    y=alt.Y("observed:N", sort=order, title="Observed class"),
-)
-heatmap = base.mark_rect().encode(color=alt.Color("count:Q", title="Count"))
-labels = base.mark_text().encode(
-    text="count:Q",
-    color=alt.condition(alt.datum.count > cm.values.max() / 2, alt.value("white"), alt.value("black")),
-)
-(heatmap + labels).properties(width=200, height=200)
-```
+![Confusion matrix on the held-out test set. Rows are observed classes and columns are predicted classes, ordered from lowest to highest weight status.](../results/figures/confusion_matrix.png){#fig-confusion}
 
 ```{python}
 #| label: confusion-stats
 #| echo: false
-
-# readable class names for the text
-label_names = {
-    "Insufficient_Weight": "insufficient weight",
-    "Normal_Weight": "normal weight",
-    "Overweight_Level_I": "overweight level I",
-    "Overweight_Level_II": "overweight level II",
-    "Obesity_Type_I": "obesity type I",
-    "Obesity_Type_II": "obesity type II",
-    "Obesity_Type_III": "obesity type III",
-}
-
-nw = "Normal_Weight"
-nw_f1 = report.loc[nw, "f1-score"]
-nw_recall = report.loc[nw, "recall"]
-nw_precision = report.loc[nw, "precision"]
-nw_predicted = int(cm[nw].sum())       # all test observations predicted as normal weight
-nw_correct = int(cm.loc[nw, nw])       # of those, truly normal weight
-
-# the four classes most often misclassified as normal weight
-into_nw = cm[nw].drop(nw).sort_values(ascending=False).head(4)
-into_nw_text = ", ".join(f"{n} {label_names[c]}" for c, n in into_nw.items())
-
-ow1_f1 = report.loc["Overweight_Level_I", "f1-score"]
-ow2_f1 = report.loc["Overweight_Level_II", "f1-score"]
-ob2_f1 = report.loc["Obesity_Type_II", "f1-score"]
-ob3_f1 = report.loc["Obesity_Type_III", "f1-score"]
+confusion_stats
 ```
 
-The most frequent errors involve the normal weight class, which has an F1 of `{python} f"{nw_f1:.3f}"` (@tbl-test-report). Its recall is `{python} f"{nw_recall:.3f}"`, but its precision is only `{python} f"{nw_precision:.3f}"`: the model predicted normal weight for `{python} nw_predicted` test observations, and only `{python} nw_correct` of them were truly normal weight. Many of the other classes' errors fall into this category (@fig-confusion), including `{python} into_nw_text` observations. The two overweight classes also score lower (F1 of `{python} f"{ow1_f1:.3f}"` and `{python} f"{ow2_f1:.3f}"`). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of `{python} f"{ob2_f1:.3f}"` and `{python} f"{ob3_f1:.3f}"`). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.
+The most frequent errors involve the normal weight class, which has an F1 of `{python} f"{report.loc["Normal_Weight", "f1-score"]:.3f}"` (@tbl-test-report). Its recall is `{python} f"{report.loc["Normal_Weight", "recall"]:.3f}"`, but its precision is only `{python} f"{report.loc["Normal_Weight", "precision"]:.3f}"`: the model predicted normal weight for `{python} int(confusion_stats["Normal_Weight"].sum())` test observations, and only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` of them were truly normal weight. Many of the other classes' errors fall into this category (@fig-confusion). The two overweight classes also score lower (F1 of `{python} f"{report.loc["Overweight_Level_I", "f1-score"]:.3f}"` and `{python} f"{report.loc["Overweight_Level_II", "f1-score"]:.3f}"`). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of `{python} f"{report.loc["Obesity_Type_II", "f1-score"]:.3f}"` and `{python} f"{report.loc["Obesity_Type_III", "f1-score"]:.3f}"`). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.
 
 Because about 77% of the records in this dataset are synthetic (Mendoza Palechor and de la Hoz Manotas, 2019), these scores may be optimistic compared with performance on independently collected survey data.
 
 # Discussion
 
-We found that survey information about age, family history, and lifestyle helped predict the seven weight-status categories even without height and weight. In five-fold cross-validation, the mean macro F1 scores were 0.804 for the RBF SVC, 0.563 for logistic regression, and 0.041 for the dummy classifier (@tbl-cv-results). On the held-out test set, the selected RBF SVC achieved a macro F1 score of 0.787, compared with 0.041 for the dummy classifier.
+We found that survey information about age, family history, and lifestyle helped predict the seven weight-status categories even without height and weight. In five-fold cross-validation, the mean macro F1 scores were `{python} f"{comparison.loc['RBF SVC', 'Validation macro F1 (mean)']:.3f}"` for the RBF SVC, `{python} f"{comparison.loc['Logistic Regression', 'Validation macro F1 (mean)']:.3f}"` for logistic regression, and `{python} f"{comparison.loc['Dummy', 'Validation macro F1 (mean)']:.3f}"` for the dummy classifier (@tbl-cv-results). On the held-out test set, the selected RBF SVC achieved a macro F1 score of `{python} f"{model_summary.loc[0, 'test_macro_f1']:.3f}"`, compared with `{python} f"{model_summary.loc[0, 'dummy_test_macro_f1']:.3f}"` for the dummy classifier.
 
-The model had more difficulty with some categories than others. It predicted normal weight for 139 records, but only 67 of those records were in that category. Its most common mistake was to classify people in overweight level I as normal weight (@fig-confusion). It did much better on obesity type III, correctly classifying 96 of 97 records. We expected this category to be easier to identify because many of its records had similar survey answers in the training data. If the same mistakes occur in new surveys, researchers could use them to decide what additional information to collect.
+The model had more difficulty with some categories than others. It predicted normal weight for `{python} int(confusion_stats["Normal_Weight"].sum())` records, but only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` of those records were in that category. Its most common mistake was to classify people in overweight level I as normal weight (@fig-confusion). It did much better on obesity type III, correctly classifying `{python} int(confusion_stats.loc["Obesity_Type_III", "Obesity_Type_III"])` of `{python} int(confusion_stats["Obesity_Type_III"].sum())` records. We expected this category to be easier to identify because many of its records had similar survey answers in the training data. If the same mistakes occur in new surveys, researchers could use them to decide what additional information to collect.
 
 About 77% of the dataset consists of synthetic records (Mendoza Palechor and de la Hoz Manotas 2019). The training and test sets both came from this dataset, and we only used one train–test split. The model may perform differently on a new set of survey responses. To apply these findings to another survey, we would expect people to understand the questions in similar ways and the survey to use the same body mass index (BMI)-based weight categories.
 
