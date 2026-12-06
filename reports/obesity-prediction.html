@@ -2263,7 +2263,7 @@ main p, main li { text-align: justify; hyphens: auto; }
 
 <section id="summary" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Summary</h1>
-<p>We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (0.797), followed by logistic regression (0.568) and the dummy classifier (0.0411). On the held-out test set, the RBF SVC achieved a macro F1 score of 0.788, compared with 0.0413 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). Performance varied across categories. Of the 123 records the model predicted as normal weight, only 60 were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model’s performance on independently collected survey data remains uncertain.</p>
+<p>We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (0.797), followed by logistic regression (0.568) and the dummy classifier (0.041). On the held-out test set, the RBF SVC achieved a macro F1 score of 0.788, compared with 0.041 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). Performance varied across categories. Of the 123 records the model predicted as normal weight, only 60 were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model’s performance on independently collected survey data remains uncertain.</p>
 </section>
 <section id="introduction" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Introduction</h1>
@@ -2738,111 +2738,6 @@ Table 4: Per-class precision, recall and F1 on the held-out test set.
 Figure 4: Confusion matrix on the held-out test set. Rows are observed classes and columns are predicted classes, ordered from lowest to highest weight status.
 </figcaption>
 </figure>
-</div>
-<div id="cell-confusion-stats" class="cell" data-indclude="false" data-execution_count="8">
-<div id="confusion-stats" class="cell-output cell-output-display" data-execution_count="8">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">Insufficient_Weight</th>
-<th data-quarto-table-cell-role="th">Normal_Weight</th>
-<th data-quarto-table-cell-role="th">Overweight_Level_I</th>
-<th data-quarto-table-cell-role="th">Overweight_Level_II</th>
-<th data-quarto-table-cell-role="th">Obesity_Type_I</th>
-<th data-quarto-table-cell-role="th">Obesity_Type_II</th>
-<th data-quarto-table-cell-role="th">Obesity_Type_III</th>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">observed</th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th"></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">Insufficient_Weight</th>
-<td>65</td>
-<td>14</td>
-<td>0</td>
-<td>1</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">Normal_Weight</th>
-<td>5</td>
-<td>60</td>
-<td>6</td>
-<td>8</td>
-<td>6</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">Overweight_Level_I</th>
-<td>1</td>
-<td>21</td>
-<td>53</td>
-<td>3</td>
-<td>5</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">Overweight_Level_II</th>
-<td>1</td>
-<td>17</td>
-<td>3</td>
-<td>53</td>
-<td>8</td>
-<td>4</td>
-<td>1</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">Obesity_Type_I</th>
-<td>0</td>
-<td>9</td>
-<td>4</td>
-<td>5</td>
-<td>86</td>
-<td>2</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">Obesity_Type_II</th>
-<td>0</td>
-<td>2</td>
-<td>1</td>
-<td>3</td>
-<td>3</td>
-<td>80</td>
-<td>0</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">Obesity_Type_III</th>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-<td>97</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
 </div>
 <p>The most frequent errors involve the normal weight class, which has an F1 of 0.577 (<a href="#tbl-test-report" class="quarto-xref">Table 4</a>). Its recall is 0.706, but its precision is only 0.488: the model predicted normal weight for 123 test observations, and only 60 of them were truly normal weight. Many of the other classes’ errors fall into this category (<a href="#fig-confusion" class="quarto-xref">Figure 4</a>). The two overweight classes also score lower (F1 of 0.707 and 0.662). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of 0.914 and 0.995). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.</p>
 <p>Because about 77% of the records in this dataset are synthetic (Mendoza Palechor and de la Hoz Manotas, 2019), these scores may be optimistic compared with performance on independently collected survey data.</p>
