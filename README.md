@@ -6,7 +6,7 @@ A data analysis project for DSCI 522 (Data Science Workflows) in the Master of D
 
 ## About
 
-We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories from demographic, family history, and lifestyle features. We excluded height and weight because the dataset authors used those measurements to calculate the body mass index (BMI) that defined the target labels (Mendoza Palechor and de la Hoz Manotas 2019). The RBF SVC performed best in five-fold cross-validation. On the held-out test set, it achieved a macro F1 score of 0.787, compared with 0.041 for the dummy classifier, and correctly classified 498 of 634 records (78.5%). The model tended to overpredict normal weight. Of the 139 records it assigned to that category, 67 were actually labelled normal weight. Because about 77% of the dataset is synthetic, performance on independently collected survey data remains uncertain.
+We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories from demographic, family history, and lifestyle features. We excluded height and weight because the dataset authors used those measurements to calculate the body mass index (BMI) that defined the target labels (Mendoza Palechor and de la Hoz Manotas 2019). The RBF SVC performed best in five-fold cross-validation. On the held-out test set, it achieved a macro F1 score of 0.788, compared with 0.041 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). The model tended to overpredict normal weight. Of the 123 records it assigned to that category, 60 were actually labelled normal weight. Because about 77% of the dataset is synthetic, performance on independently collected survey data remains uncertain.
 
 We use the [UCI Obesity Levels dataset](https://doi.org/10.24432/C5H31Z), which contains 2,111 records based on survey data from Mexico, Peru, and Colombia. Each row represents an individual-level record collected through the survey or generated synthetically. The variables include age, gender, family history of overweight, eating habits, and physical activity. The response is the recorded weight-status category, ranging from insufficient weight to obesity type III.
 
@@ -60,6 +60,7 @@ If you skip this step and have no Git settings yet, Docker makes a *folder* name
 ```bash
 docker compose pull
 ```
+If you get an error like `failed to connect to the docker API`, Docker isn't running. Open Docker Desktop, wait until it says it's running, and try again.
 
 ### 3. Run the analysis
 
@@ -113,7 +114,7 @@ To develop inside the container, add a package, or update the published report, 
 
 ## AI use statement
 
-We used **ChatGPT** and **Claude (Anthropic)** to double-check our project files against the Milestone 1 requirements, debug code and workflow issues, and get hints when we got stuck. We asked AI to act as a tutor by guiding us step by step, explaining the reasoning behind its suggestions, and giving candid feedback on our work.
+We used **ChatGPT** and **Claude (Anthropic)** to double-check our project files against the Milestone 3 requirements, debug code and workflow issues, and get hints when we got stuck. We asked AI to act as a tutor by guiding us step by step, explaining the reasoning behind its suggestions, and giving candid feedback on our work.
 
 The authors reviewed, tested, and edited all AI-generated changes and take full responsibility for the contents of this repository.
 
