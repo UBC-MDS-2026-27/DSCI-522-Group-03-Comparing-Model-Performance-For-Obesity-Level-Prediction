@@ -57,6 +57,7 @@ CLASS_LABELS = {
     "Obesity_Type_III": "Obesity type III",
 }
 
+
 @click.command()
 @click.option(
     "--train-data",
@@ -74,7 +75,7 @@ CLASS_LABELS = {
     "--results-dir",
     type=click.Path(),
     required=True,
-    help="Folder where the tables, figure and fitted model are saved.",
+    help="Folder where the figures, models and tables subfolders are created.",
 )
 @click.option(
     "--seed",
@@ -228,6 +229,8 @@ def main(train_data, test_data, results_dir, seed):
                 "dummy_cv_macro_f1_mean": dummy_f1,
                 "test_macro_f1": test_f1,
                 "test_accuracy": test_acc,
+                "n_test": len(y_test),
+                "n_test_correct": int(accuracy_score(y_test, y_pred, normalize=False)),
                 "dummy_test_macro_f1": dummy_test_f1,
             }
         ]
@@ -280,6 +283,7 @@ def main(train_data, test_data, results_dir, seed):
     click.echo(
         f"{best_name}: test macro F1 = {test_f1:.3f}, test accuracy = {test_acc:.3f}"
     )
+
 
 if __name__ == "__main__":
     main()

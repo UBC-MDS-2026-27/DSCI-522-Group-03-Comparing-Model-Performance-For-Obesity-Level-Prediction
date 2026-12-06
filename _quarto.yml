@@ -7,12 +7,12 @@ project:
 
 format:
   html:
+    embed-resources: true
     toc: true
     toc-depth: 3
     toc-title: "Contents"
     toc-location: left
     number-sections: true
-    embed-resources: true
     code-overflow: wrap
     format-links:
       - html
