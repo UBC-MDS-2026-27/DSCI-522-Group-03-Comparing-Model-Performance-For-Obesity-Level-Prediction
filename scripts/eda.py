@@ -4,18 +4,23 @@
 
 """Create exploratory data analysis tables and figures from the training data.
 
-Reads the training set written by the split script and saves the table to
-results/tables/ and the figures to results/figures/folder: a summary table
-of the numeric features (.csv) and three figures (.png): class balance, numeric
-features by weight-status category, and the share of Obesity Type III across
-the levels of each categorical feature.
+Reads the training set written by the split script and saves the tables to
+results/tables/ and the figures to results/figures/: summary tables of the
+numeric features and the class proportions (.csv), and three figures (.png):
+class balance, numeric features by weight-status category, and the share of
+Obesity Type III across the levels of each categorical feature.
 """
 
 import os
+import sys
 
 import altair as alt
 import click
 import pandas as pd
+
+# let Python find the src folder, one level up from this script
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.plot_numeric_by_class import plot_numeric_by_class
 
 CLASS_ORDER = [
     "Insufficient_Weight",
@@ -74,7 +79,7 @@ CATEGORICAL_LABELS = {
     help="Folder to save results in: tables go to <folder>/tables/ and figures to <folder>/figures/ (e.g. results).",
 )
 def main(training_data, results_to):
-    """Create and save the EDA table and figures for the training data."""
+    """Create and save the EDA tables and figures for the training data."""
     figures_dir = os.path.join(results_to, "figures")
     tables_dir = os.path.join(results_to, "tables")
     os.makedirs(figures_dir, exist_ok=True)
@@ -127,31 +132,11 @@ def main(training_data, results_to):
     )
 
     # Figure: numeric features by weight-status category
-    numeric_melted = plot_train.melt(
-        id_vars=["NObeyesdad"],
-        value_vars=list(NUMERIC_LABELS.keys()),
-        var_name="feature",
-        value_name="value",
-    )
-    numeric_melted["feature"] = numeric_melted["feature"].map(NUMERIC_LABELS)
-
-    numeric_by_class = (
-        alt.Chart(numeric_melted, width=250, height=180)
-        .mark_boxplot()
-        .encode(
-            x=alt.X("value:Q", title="Feature value"),
-            y=alt.Y(
-                "NObeyesdad:N", sort=CLASS_ORDER_LABELS, title="Weight-status category"
-            ),
-        )
-        .facet(facet=alt.Facet("feature:N", title=None), columns=2)
-        .resolve_scale(x="independent")
-        .properties(
-            title=alt.TitleParams(
-                "Distributions of numeric features by weight-status category",
-                anchor="middle",
-            )
-        )
+    numeric_by_class = plot_numeric_by_class(
+        plot_train,
+        target="NObeyesdad",
+        feature_labels=NUMERIC_LABELS,
+        class_order=CLASS_ORDER_LABELS,
     )
     numeric_by_class.save(
         os.path.join(figures_dir, "eda_numeric_by_class.png"), scale_factor=2
