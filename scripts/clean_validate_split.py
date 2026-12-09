@@ -1,5 +1,10 @@
-"""Clean, validate, and split the raw obesity dataset."""
+"""Clean, validate, and split the raw obesity dataset.
 
+Checks the raw data's format, columns, missing values, types, duplicates,
+value ranges and category levels, then splits it and checks the training
+data's target distribution and correlations before writing both files.
+"""
+import numpy as np
 import csv
 from pathlib import Path
 
@@ -52,7 +57,9 @@ CATEGORY_LEVELS = {
 
 
 NUMERIC_COLUMNS = (*NUMERIC_RANGES, "Height", "Weight")
-
+# Thresholds for the training-data checks (Check List 9-11)
+MIN_CLASS_PROP, MAX_CLASS_PROP = 0.10, 0.20  # 7 balanced classes, about 0.14 each
+MAX_ABS_CORR = 0.9  # stronger suggests leakage or redundant features
 
 def read_and_validate_structure(input_path):
     """Read the CSV and check its columns, rows, and data types."""
@@ -138,6 +145,52 @@ def validate_values(data):
     except SchemaError as error:
         raise click.ClickException(f"Invalid data values: {error}") from error
 
+def validate_training_data(train):
+    """Check the target distribution and correlations on the training data only."""
+    features = list(NUMERIC_RANGES)  # Age, FCVC, NCP, CH2O, FAF, TUE
+    target_rank = train["NObeyesdad"].map(
+        {level: i for i, level in enumerate(TARGET_LEVELS)}
+    )
+
+    def target_distribution_ok(df):
+        props = df["NObeyesdad"].value_counts(normalize=True)
+        return set(props.index) == set(TARGET_LEVELS) and bool(
+            props.between(MIN_CLASS_PROP, MAX_CLASS_PROP).all()
+        )
+
+    def target_feature_corr_ok(df):
+        corrs = df[features].corrwith(target_rank, method="spearman")
+        return bool((corrs.abs() < MAX_ABS_CORR).all())
+
+    def feature_feature_corr_ok(df):
+        corr = df[features].corr(method="spearman").abs()
+        off_diagonal = corr.where(~np.eye(len(corr), dtype=bool)).fillna(0)
+        return bool((off_diagonal < MAX_ABS_CORR).all().all())
+
+    schema = pa.DataFrameSchema(
+        checks=[
+            # Check List 9: Target/response variable follows expected distribution
+            pa.Check(
+                target_distribution_ok,
+                error="Each weight-status class should make up 10-20% of the training data.",
+            ),
+            # Check List 10: No anomalous correlations between target and features
+            pa.Check(
+                target_feature_corr_ok,
+                error="A feature is too strongly correlated with the target (possible leakage).",
+            ),
+            # Check List 11: No anomalous correlations between features
+            pa.Check(
+                feature_feature_corr_ok,
+                error="Two features are too strongly correlated with each other.",
+            ),
+        ]
+    )
+
+    try:
+        schema.validate(train)
+    except SchemaError as error:
+        raise click.ClickException(f"Invalid training data: {error}") from error
 
 @click.command()
 @click.option(
@@ -180,6 +233,7 @@ def main(input_path, train_out, test_out, seed):
         stratify=obesity["NObeyesdad"],
         random_state=seed,
     )
+    validate_training_data(train) 
 
     train_out.parent.mkdir(parents=True, exist_ok=True)
     test_out.parent.mkdir(parents=True, exist_ok=True)

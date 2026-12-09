@@ -6,7 +6,7 @@ A data analysis project for DSCI 522 (Data Science Workflows) in the Master of D
 
 ## About
 
-We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories from demographic, family history, and lifestyle features. We excluded height and weight because the dataset authors used those measurements to calculate the body mass index (BMI) that defined the target labels (Mendoza Palechor and de la Hoz Manotas 2019). The RBF SVC performed best in five-fold cross-validation. On the held-out test set, it achieved a macro F1 score of 0.787, compared with 0.041 for the dummy classifier, and correctly classified 498 of 634 records (78.5%). The model tended to overpredict normal weight. Of the 139 records it assigned to that category, 67 were actually labelled normal weight. Because about 77% of the dataset is synthetic, performance on independently collected survey data remains uncertain.
+We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories from demographic, family history, and lifestyle features. We excluded height and weight because the dataset authors used those measurements to calculate the body mass index (BMI) that defined the target labels (Mendoza Palechor and de la Hoz Manotas 2019). The RBF SVC performed best in five-fold cross-validation. On the held-out test set, it achieved a macro F1 score of 0.788, compared with 0.041 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). The model tended to overpredict normal weight. Of the 123 records it assigned to that category, 60 were actually labelled normal weight. Because about 77% of the dataset is synthetic, performance on independently collected survey data remains uncertain.
 
 We use the [UCI Obesity Levels dataset](https://doi.org/10.24432/C5H31Z), which contains 2,111 records based on survey data from Mexico, Peru, and Colombia. Each row represents an individual-level record collected through the survey or generated synthetically. The variables include age, gender, family history of overweight, eating habits, and physical activity. The response is the recorded weight-status category, ranging from insufficient weight to obesity type III.
 
@@ -21,7 +21,7 @@ The analysis runs in a Docker container so everyone uses the same software and p
 
 ### Setup
 
-First time running the project, install and launch [Docker](https://www.docker.com/get-started/). Then use Git to clone the repository and enter its root directory.
+The first time you run the project, install and launch [Docker](https://www.docker.com/get-started/), then clone this repository and move into it:
 
 ```bash
 git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction.git
@@ -30,29 +30,75 @@ cd DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction
 
 Run all the commands below from the root of this repository.
 
-### 1. Make an SSH key
+### 1. Make an SSH key and set up Git
 
-If you don't have an ssh key yet, make one and press Enter at each question:
+If you don't have an SSH key yet, make one and press Enter at each question:
 
 ```bash
 ssh-keygen -t ed25519
 ```
 
-The container lets you log in with this key. If you skip this step, Docker makes a folder named ~/.ssh/id_ed25519.pub instead, and connecting to the container over ssh fails until you delete that folder and make the key.
+The container lets you log in with this key. If you skip this step, Docker makes a *folder* named `~/.ssh/id_ed25519.pub` instead, and connecting to the container over SSH fails until you delete that folder and make the key.
+
+The container also uses your Git settings, so that commits you make inside it are credited to you. Check that Git knows your name:
+
+```bash
+git config --global user.name
+```
+
+If it prints nothing, set your name and email:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+If you skip this step and have no Git settings yet, Docker makes a *folder* named `~/.gitconfig` instead, and Git can't save your settings until you delete that folder.
 
 ### 2. Download the image
 
 ```bash
 docker compose pull
 ```
+If you get an error like `failed to connect to the docker API`, Docker isn't running. Open Docker Desktop, wait until it says it's running, and try again.
 
-### 3. Run the analysis and render the report
+### 3. Run the analysis
+
+The analysis is split into four scripts. Run them in this order, because each script reads the files that the previous one wrote. Each command is written on one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed automatically when a command finishes, so there is nothing to stop afterwards.
+
+First, download the raw data from the UCI Machine Learning Repository (you need an internet connection):
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/static/public/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition.zip --write-to data/raw/obesity_raw.csv
+```
+
+Next, clean and validate the data, and split them into training and test sets. If the data fail a validation check, this script stops with an error:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input data/raw/obesity_raw.csv --train-out data/processed/obesity_train.csv --test-out data/processed/obesity_test.csv
+```
+
+Then create the tables and figures for the exploratory data analysis:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/obesity_train.csv --results-to results
+```
+
+Finally, compare the classifiers with cross-validation, fit the best one on the training data, and evaluate it on the test data:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/model.py --train-data data/processed/obesity_train.csv --test-data data/processed/obesity_test.csv --results-dir results
+```
+
+The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
+
+### 4. Render the report
 
 ```bash
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-If the raw CSV is missing from `data/raw/`, the analysis downloads it from the UCI Machine Learning Repository and requires an internet connection. The run regenerates the training, test, and preprocessed CSVs in `data/processed/`, then replaces `reports/obesity-prediction.html` and `reports/obesity-prediction.pdf` with the rendered reports. The `--rm` flag automatically removes the temporary container when the command finishes.
+The report shows the figures and tables saved in `results/`, and computes nothing itself. It is written to `reports/obesity-prediction.html` and `reports/obesity-prediction.pdf`, replacing the versions in this repository.
 
 ## Contributing
 
@@ -68,7 +114,7 @@ To develop inside the container, add a package, or update the published report, 
 
 ## AI use statement
 
-We used **ChatGPT** and **Claude (Anthropic)** to double-check our project files against the Milestone 1 requirements, debug code and workflow issues, and get hints when we got stuck. We asked AI to act as a tutor by guiding us step by step, explaining the reasoning behind its suggestions, and giving candid feedback on our work.
+We used **ChatGPT** and **Claude (Anthropic)** to double-check our project files against the Milestone 3 requirements, debug code and workflow issues, and get hints when we got stuck. We asked AI to act as a tutor by guiding us step by step, explaining the reasoning behind its suggestions, and giving candid feedback on our work.
 
 The authors reviewed, tested, and edited all AI-generated changes and take full responsibility for the contents of this repository.
 
