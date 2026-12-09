@@ -26,6 +26,7 @@ from sklearn.svm import SVC
 # let Python find the src folder, one level up from this script
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.build_preprocessor import build_preprocessor
+from src.extract_best_scores import extract_best_scores
 
 TARGET = "NObeyesdad"
 SCORING = {"f1_macro": "f1_macro", "accuracy": "accuracy"}  # selection uses f1_macro
@@ -161,18 +162,13 @@ def main(train_data, test_data, results_dir, seed):
         }
     }
     for name, s in searches.items():
-        i, r = s.best_index_, s.cv_results_
+        scores = extract_best_scores(s)
         rows[name] = {
-            "Validation macro F1 (mean)": r["mean_test_f1_macro"][i],
-            "Validation macro F1 (SD)": r["std_test_f1_macro"][i],
-            "Training macro F1 (mean)": r["mean_train_f1_macro"][i],
-            "Validation accuracy (mean)": r["mean_test_accuracy"][i],
-            "Best hyperparameters": str(
-                {
-                    k.split("__")[-1]: float(f"{v:.3g}")
-                    for k, v in s.best_params_.items()
-                }
-            ),
+            "Validation macro F1 (mean)": scores["val_f1_mean"],
+            "Validation macro F1 (SD)": scores["val_f1_sd"],
+            "Training macro F1 (mean)": scores["train_f1_mean"],
+            "Validation accuracy (mean)": scores["val_accuracy_mean"],
+            "Best hyperparameters": str(scores["best_params"]),
         }
     comparison = pd.DataFrame(rows).T.rename_axis("model")
     comparison.to_csv(tables_dir / "cv_results.csv")
@@ -181,15 +177,12 @@ def main(train_data, test_data, results_dir, seed):
     # (the dummy is excluded because it is only a baseline)
     best_name = max(searches, key=lambda n: searches[n].best_score_)
     best_search = searches[best_name]
-    i = best_search.best_index_
+    best_scores = extract_best_scores(best_search)
 
-    best_cv_f1 = best_search.best_score_
-    best_cv_sd = best_search.cv_results_["std_test_f1_macro"][i]
-    best_train_f1 = best_search.cv_results_["mean_train_f1_macro"][i]
-    best_params = {
-        k.split("__")[-1]: float(f"{v:.3g}")
-        for k, v in best_search.best_params_.items()
-    }
+    best_cv_f1 = best_scores["val_f1_mean"]
+    best_cv_sd = best_scores["val_f1_sd"]
+    best_train_f1 = best_scores["train_f1_mean"]
+    best_params = best_scores["best_params"]
     dummy_f1 = dummy_cv["test_f1_macro"].mean()
 
     # Final fit: best pipeline + best hyperparameters, fitted on all training data
