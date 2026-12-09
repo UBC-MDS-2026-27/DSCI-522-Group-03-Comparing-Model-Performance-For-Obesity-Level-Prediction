@@ -65,6 +65,7 @@ results/figures/confusion_matrix.png results/models/final_model.pickle : data/pr
 # It depends on everything it reads: its source, the Quarto settings,
 # the figures and tables, and the training data (for the numeric summary).
 reports/obesity-prediction.html reports/obesity-prediction.pdf : reports/obesity-prediction.qmd \
+		reports/references.bib \
 		_quarto.yml \
 		results/figures/eda_class_balance.png \
 		results/figures/eda_numeric_by_class.png \
