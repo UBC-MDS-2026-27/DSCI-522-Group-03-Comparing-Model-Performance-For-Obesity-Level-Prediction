@@ -6,6 +6,8 @@ data. Tables, a confusion-matrix figure and the fitted model are saved to the
 results folder.
 """
 
+import os
+import sys
 from pathlib import Path
 
 import altair as alt
@@ -14,14 +16,16 @@ import pickle
 import pandas as pd
 from scipy.stats import loguniform
 from sklearn.base import clone
-from sklearn.compose import make_column_transformer
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_validate
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from sklearn.svm import SVC
+
+# let Python find the src folder, one level up from this script
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.build_preprocessor import build_preprocessor
 
 TARGET = "NObeyesdad"
 SCORING = {"f1_macro": "f1_macro", "accuracy": "accuracy"}  # selection uses f1_macro
@@ -29,11 +33,11 @@ SCORING = {"f1_macro": "f1_macro", "accuracy": "accuracy"}  # selection uses f1_
 # Group features by how they should be transformed
 NUMERIC_FEATURES = ["Age", "FCVC", "NCP", "CH2O", "FAF", "TUE"]
 BINARY_FEATURES = ["Gender", "family_history_with_overweight", "FAVC", "SMOKE", "SCC"]
-ORDINAL_FEATURES = ["CAEC", "CALC"]
 CATEGORICAL_FEATURES = ["MTRANS"]
 
-# Order of the frequency categories (least to most)
+# Order of the frequency categories (least to most), for the ordinal features
 FREQUENCY_LEVELS = ["no", "Sometimes", "Frequently", "Always"]
+ORDINAL_LEVELS = {"CAEC": FREQUENCY_LEVELS, "CALC": FREQUENCY_LEVELS}
 
 # Weight-status categories, from lowest to highest weight status
 CLASS_ORDER = [
@@ -101,21 +105,8 @@ def main(train_data, test_data, results_dir, seed):
     y_test = obesity_test[TARGET]
 
     # Apply the appropriate transformation to each group of features
-    obesity_preprocessor = make_column_transformer(
-        (StandardScaler(), NUMERIC_FEATURES),
-        (
-            OneHotEncoder(drop="if_binary", dtype=int, sparse_output=False),
-            BINARY_FEATURES,
-        ),
-        (
-            OrdinalEncoder(categories=[FREQUENCY_LEVELS, FREQUENCY_LEVELS]),
-            ORDINAL_FEATURES,
-        ),
-        (
-            OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-            CATEGORICAL_FEATURES,
-        ),
-        remainder="passthrough",
+    obesity_preprocessor = build_preprocessor(
+        NUMERIC_FEATURES, BINARY_FEATURES, ORDINAL_LEVELS, CATEGORICAL_FEATURES
     )
 
     # Defining the models
