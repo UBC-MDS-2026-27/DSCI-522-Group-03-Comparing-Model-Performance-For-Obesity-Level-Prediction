@@ -6,6 +6,8 @@ data's target distribution and correlations before writing both files.
 """
 import numpy as np
 import csv
+import os
+import sys
 from pathlib import Path
 
 import click
@@ -13,6 +15,10 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaError
 from sklearn.model_selection import train_test_split
+
+# Allow direct execution from scripts/ to import the project's src modules.
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.validate_csv_header import validate_csv_header
 
 
 # Age follows the source study's cohort. The other ranges are questionnaire codes.
@@ -74,14 +80,10 @@ def read_and_validate_structure(input_path):
                 raise click.ClickException(f"Expected a .csv input file, got {input_path.name}.")
             
             # Check List 2: Correct column names
-            missing = expected_columns - set(header)
-            unexpected = set(header) - expected_columns
-            if missing or unexpected or len(header) != len(expected_columns):
-                raise click.ClickException(
-                    f"Invalid CSV header. Missing: {sorted(missing)}. "
-                    f"Unexpected: {sorted(unexpected)}. "
-                    "Each expected column must appear exactly once."
-                )
+            try:
+                validate_csv_header(header, expected_columns)
+            except ValueError as error:
+                raise click.ClickException(str(error)) from error
 
             # Check List 3: No empty observations
             for row in reader:
