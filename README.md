@@ -64,41 +64,31 @@ If you get an error like `failed to connect to the docker API`, Docker isn't run
 
 ### 3. Run the analysis
 
-The analysis is split into four scripts. Run them in this order, because each script reads the files that the previous one wrote. Each command is written on one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed automatically when a command finishes, so there is nothing to stop afterwards.
-
-First, download the raw data from the UCI Machine Learning Repository (you need an internet connection):
+From the repository root, run the full workflow in Docker:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/static/public/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition.zip --write-to data/raw/obesity_raw.csv
+docker compose run --rm analysis-env make all
 ```
 
-Next, clean and validate the data, and split them into training and test sets. If the data fail a validation check, this script stops with an error:
+The Makefile downloads and validates the data, generates the exploratory figures and tables, trains and evaluates the models, and renders the Quarto report. Open `docs/index.html` in your browser to view the report.
+
+### 4. Rebuild from scratch
+
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input data/raw/obesity_raw.csv --train-out data/processed/obesity_train.csv --test-out data/processed/obesity_test.csv
+docker compose run --rm analysis-env make clean
+docker compose run --rm analysis-env make all
 ```
 
-Then create the tables and figures for the exploratory data analysis:
+`make clean` removes the generated analysis files and keeps the published report in `docs/`. The next build updates the report.
+
+### 5. Run the tests
+
+Run the Python unit tests in the same Docker environment:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/obesity_train.csv --results-to results
+docker compose run --rm analysis-env uv run python -m pytest
 ```
-
-Finally, compare the classifiers with cross-validation, fit the best one on the training data, and evaluate it on the test data:
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/model.py --train-data data/processed/obesity_train.csv --test-data data/processed/obesity_test.csv --results-dir results
-```
-
-The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
-
-### 4. Render the report
-
-```bash
-docker compose run --rm analysis-env uv run quarto render
-```
-
-The report shows the figures and tables saved in `results/`, and computes nothing itself. It is written to `reports/obesity-prediction.html` and `reports/obesity-prediction.pdf`, replacing the versions in this repository.
 
 ## Contributing
 
