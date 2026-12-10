@@ -6,9 +6,9 @@
 #   docker compose run --rm analysis-env make clean
 #
 # Each rule names the file(s) it makes (the target), the files it needs
-# (the input data and the script that makes the target), and the command
-# that makes it. Make only reruns a command when a target is missing, or
-# older than one of the files it needs.
+# (the input data, the script and the functions in src/ that the script uses),
+# and the command that makes it. Make only reruns a command when the target
+# is missing, or older than one of the files it needs.
 # The commands start with `uv run`, because our Dockerfile doesn't put the
 # uv environment (/opt/venv) first on the PATH.
 
@@ -30,7 +30,7 @@ data/raw/obesity_raw.csv : scripts/download_data.py
 # split it into a training set (70%) and a test set (30%).
 # One command makes both files, so both are targets.
 data/processed/obesity_train.csv data/processed/obesity_test.csv : data/raw/obesity_raw.csv \
-		scripts/clean_validate_split.py
+		scripts/clean_validate_split.py src/validate_csv_header.py
 	uv run python scripts/clean_validate_split.py \
 		--input data/raw/obesity_raw.csv \
 		--train-out data/processed/obesity_train.csv \
@@ -42,7 +42,7 @@ data/processed/obesity_train.csv data/processed/obesity_test.csv : data/raw/obes
 results/tables/eda_numeric_summary.csv results/tables/eda_class_balance.csv \
 results/figures/eda_class_balance.png results/figures/eda_numeric_by_class.png \
 results/figures/eda_categorical_by_class.png : data/processed/obesity_train.csv \
-		scripts/eda.py
+		scripts/eda.py src/plot_numeric_by_class.py
 	uv run python scripts/eda.py \
 		--training-data data/processed/obesity_train.csv \
 		--results-to results
@@ -54,7 +54,7 @@ results/tables/cv_results.csv results/tables/model_summary.csv \
 results/tables/test_report.csv results/tables/confusion_matrix.csv \
 results/figures/confusion_matrix.png results/models/final_model.pickle : data/processed/obesity_train.csv \
 		data/processed/obesity_test.csv \
-		scripts/model.py
+		scripts/model.py src/build_preprocessor.py src/extract_best_scores.py
 	uv run python scripts/model.py \
 		--train-data data/processed/obesity_train.csv \
 		--test-data data/processed/obesity_test.csv \
