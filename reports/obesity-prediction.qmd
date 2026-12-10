@@ -26,7 +26,7 @@ confusion_stats = pd.read_csv("../results/tables/confusion_matrix.csv", index_co
 
 # Summary
 
-We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (`{python} f"{comparison.loc["RBF SVC", "Validation macro F1 (mean)"]:.3f}"`), followed by logistic regression (`{python} f"{comparison.loc["Logistic Regression", "Validation macro F1 (mean)"]:.3f}"`) and the dummy classifier (`{python} f"{comparison.loc["Dummy", "Validation macro F1 (mean)"]:.3f}"`). On the held-out test set, the RBF SVC achieved a macro F1 score of `{python} f"{model_summary.loc[0, "test_macro_f1"]:.3f}"`, compared with `{python} f"{model_summary.loc[0, "dummy_test_macro_f1"]:.3f}"` for the dummy classifier, and correctly classified `{python} f"{model_summary.loc[0, "n_test_correct"]}"` of `{python} f"{model_summary.loc[0, "n_test"]}"` records (`{python} f"{model_summary.loc[0, "test_accuracy"]:.1%}"`). Performance varied across categories. Of the `{python} int(confusion_stats["Normal_Weight"].sum())` records the model predicted as normal weight, only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model's performance on independently collected survey data remains uncertain.
+We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict `{python} obesity_train["NObeyesdad"].nunique()` weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the `{python} model_summary.loc[0, "best_model"]` achieved the highest mean macro F1 score (`{python} f"{comparison.loc["RBF SVC", "Validation macro F1 (mean)"]:.3f}"`), followed by logistic regression (`{python} f"{comparison.loc["Logistic Regression", "Validation macro F1 (mean)"]:.3f}"`) and the dummy classifier (`{python} f"{comparison.loc["Dummy", "Validation macro F1 (mean)"]:.3f}"`). On the held-out test set, the `{python} model_summary.loc[0, "best_model"]` achieved a macro F1 score of `{python} f"{model_summary.loc[0, "test_macro_f1"]:.3f}"`, compared with `{python} f"{model_summary.loc[0, "dummy_test_macro_f1"]:.3f}"` for the dummy classifier, and correctly classified `{python} f"{model_summary.loc[0, "n_test_correct"]}"` of `{python} f"{model_summary.loc[0, "n_test"]}"` records (`{python} f"{model_summary.loc[0, "test_accuracy"]:.1%}"`). Performance varied across categories. Of the `{python} int(confusion_stats["Normal_Weight"].sum())` records the model predicted as normal weight, only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic [@mendoza2019], the model's performance on independently collected survey data remains uncertain.
 
 # Introduction
 
@@ -108,22 +108,32 @@ The training scores help explain this difference. Logistic regression's training
 
 ## Selected Model
 
-We select the tuned model with the highest mean validation macro F1. The dummy is excluded because it is only a baseline.
+We select the tuned model with the highest mean validation macro F1 (@tbl-selected-model). The dummy is excluded because it is only a baseline.
 
 ```{python}
-#| label: select-best-model
-model_summary[["best_model", "best_hyperparameters"]]
+#| label: tbl-selected-model
+#| tbl-cap: "Model with the highest mean validation macro F1 and its selected hyperparameters."
+model_summary[["best_model", "best_hyperparameters"]].rename(
+    columns={"best_model": "Model", "best_hyperparameters": "Selected hyperparameters"}
+).set_index("Model")
 ```
 
 The selected model is **`{python} model_summary.loc[0, "best_model"]`**, with a mean validation macro F1 of `{python} f"{model_summary.loc[0, "cv_macro_f1_mean"]:.3f}"` (SD `{python} f"{model_summary.loc[0, "cv_macro_f1_sd"]:.3f}"` across folds) against `{python} f"{comparison.loc['Dummy', 'Validation macro F1 (mean)']:.3f}"` for the dummy baseline. Its training macro F1 is `{python} f"{model_summary.loc[0, "train_macro_f1_mean"]:.3f}"`, so the gap between training and validation scores is `{python} f"{model_summary.loc[0, "train_macro_f1_mean"] - model_summary.loc[0, "cv_macro_f1_mean"]:.3f}"`. The selected hyperparameters are `{python} str(model_summary.loc[0, "best_hyperparameters"])`. 
 
 ## Fit and Test
 
-Having chosen the model and its hyperparameters using training data only, we fit this pipeline once on the full training set and evaluate it once on the held-out test set. The test results were not used to change any modelling choice.
+Having chosen the model and its hyperparameters using training data only, we fit this pipeline once on the full training set and evaluate it once on the held-out test set (@tbl-test-scores). The test results were not used to change any modelling choice.
 
 ```{python}
-#| label: final-fit-and-test
-model_summary[["best_model", "test_macro_f1", "test_accuracy"]]
+#| label: tbl-test-scores
+#| tbl-cap: "Macro F1 and accuracy of the selected model on the held-out test set."
+model_summary[["best_model", "test_macro_f1", "test_accuracy"]].rename(
+    columns={
+        "best_model": "Model",
+        "test_macro_f1": "Test macro F1",
+        "test_accuracy": "Test accuracy",
+    }
+).set_index("Model").round(3)
 ```
 
 ## Final Results
@@ -133,7 +143,7 @@ On the test set, the final **`{python} model_summary.loc[0, "best_model"]`** mod
 ```{python}
 #| label: tbl-test-report
 #| tbl-cap: "Per-class precision, recall and F1 on the held-out test set."
-report
+report.round(3)
 ```
 
 ![Confusion matrix on the held-out test set. Rows are observed classes and columns are predicted classes, ordered from lowest to highest weight status.](../results/figures/confusion_matrix.png){#fig-confusion}

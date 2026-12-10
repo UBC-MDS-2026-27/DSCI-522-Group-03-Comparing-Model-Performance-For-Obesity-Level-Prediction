@@ -2283,7 +2283,7 @@ main p, main li { text-align: justify; hyphens: auto; }
 
 <section id="summary" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Summary</h1>
-<p>We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict seven weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (0.797), followed by logistic regression (0.568) and the dummy classifier (0.041). On the held-out test set, the RBF SVC achieved a macro F1 score of 0.788, compared with 0.041 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). Performance varied across categories. Of the 123 records the model predicted as normal weight, only 60 were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic, the model’s performance on independently collected survey data remains uncertain.</p>
+<p>We compared a dummy classifier, logistic regression, and a support vector classifier with a radial basis function kernel (RBF SVC) to predict 7 weight-status categories using demographic, family history, and lifestyle features, with height and weight excluded. In five-fold cross-validation, the RBF SVC achieved the highest mean macro F1 score (0.797), followed by logistic regression (0.568) and the dummy classifier (0.041). On the held-out test set, the RBF SVC achieved a macro F1 score of 0.788, compared with 0.041 for the dummy classifier, and correctly classified 494 of 627 records (78.8%). Performance varied across categories. Of the 123 records the model predicted as normal weight, only 60 were labelled normal weight. These findings matter because they show that survey answers alone, without measured height and weight, predict weight status far better than a simple baseline. Survey-based prediction could therefore help screen for weight-related risk where measurements are unavailable, although the frequent confusion with the normal weight category means it should not replace direct measurement. Because about 77% of the records are synthetic <span class="citation" data-cites="mendoza2019">(<a href="#ref-mendoza2019" role="doc-biblioref"><span class="nocase">Mendoza Palechor and de la Hoz Manotas</span> 2019</a>)</span>, the model’s performance on independently collected survey data remains uncertain.</p>
 </section>
 <section id="introduction" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Introduction</h1>
@@ -2567,9 +2567,9 @@ Table 3: Five-fold cross-validation results on the training set (mean and stand
 <th data-quarto-table-cell-role="th">Logistic Regression</th>
 <td>0.568</td>
 <td>0.045</td>
-<td>0.596</td>
+<td>0.598</td>
 <td>0.592</td>
-<td>{&#39;C&#39;: 13.4}</td>
+<td>{&#39;C&#39;: 34.6}</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">RBF SVC</th>
@@ -2588,29 +2588,37 @@ Table 3: Five-fold cross-validation results on the training set (mean and stand
 </figure>
 </div>
 </div>
-<p>The dummy baseline reaches a validation macro F1 of only 0.041, so the survey responses carry predictive information beyond the class frequencies. The support vector classifier clearly outperforms logistic regression, with a mean validation macro F1 of 0.797 compared with 0.568. This difference of 0.229 is more than ten times the fold standard deviation of either model (0.033 for the support vector classifier and 0.045 for logistic regression), so the gap cannot be explained by fold-to-fold variation. Validation accuracy shows the same ordering.</p>
-<p>The training scores help explain this difference. Logistic regression’s training macro F1 (0.596) is close to its validation score, which suggests that a linear model cannot capture the structure in these features. The support vector classifier, on the other hand, fits the training data almost perfectly (training macro F1 of 1.000), so it overfits to some degree. Even so, it generalizes much better to the validation folds than logistic regression does.</p>
+<p>The dummy baseline reaches a validation macro F1 of only 0.041, so the survey responses carry predictive information beyond the class frequencies. The support vector classifier clearly outperforms logistic regression, with a mean validation macro F1 of 0.797 compared with 0.568. This difference of 0.230 is about 7.0 times the fold-to-fold standard deviation of the support vector classifier (0.033) and 5.1 times that of logistic regression (0.045). The gap is substantially larger than the variation between folds, which suggests that the support vector classifier performs better on these data, although with only five folds we cannot rule out that fold-to-fold variation contributes to the difference. Validation accuracy shows the same ordering.</p>
+<p>The training scores help explain this difference. Logistic regression’s training macro F1 (0.598) is close to its validation score, which suggests that a linear model cannot capture the structure in these features. The support vector classifier, on the other hand, fits the training data almost perfectly (training macro F1 of 1.000), so it overfits to some degree. Even so, it generalizes much better to the validation folds than logistic regression does.</p>
 </section>
 <section id="selected-model" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="selected-model"><span class="header-section-number">4.2</span> Selected Model</h2>
-<p>We select the tuned model with the highest mean validation macro F1. The dummy is excluded because it is only a baseline.</p>
-<div id="cell-select-best-model" class="cell" data-execution_count="5">
-<div id="select-best-model" class="cell-output cell-output-display" data-execution_count="5">
+<p>We select the tuned model with the highest mean validation macro F1 (<a href="#tbl-selected-model" class="quarto-xref">Table 4</a>). The dummy is excluded because it is only a baseline.</p>
+<div class="cell" data-execution_count="5">
+<div id="tbl-selected-model" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-selected-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 4: Model with the highest mean validation macro F1 and its selected hyperparameters.
+</figcaption>
+<div aria-describedby="tbl-selected-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="5">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">best_model</th>
-<th data-quarto-table-cell-role="th">best_hyperparameters</th>
+<th data-quarto-table-cell-role="th">Selected hyperparameters</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Model</th>
+<th data-quarto-table-cell-role="th"></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
-<td>RBF SVC</td>
+<th data-quarto-table-cell-role="th">RBF SVC</th>
 <td>{&#39;C&#39;: 167.0, &#39;gamma&#39;: 0.508}</td>
 </tr>
 </tbody>
@@ -2619,31 +2627,43 @@ Table 3: Five-fold cross-validation results on the training set (mean and stand
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 <p>The selected model is <strong>RBF SVC</strong>, with a mean validation macro F1 of 0.797 (SD 0.033 across folds) against 0.041 for the dummy baseline. Its training macro F1 is 1.000, so the gap between training and validation scores is 0.203. The selected hyperparameters are {‘C’: 167.0, ‘gamma’: 0.508}.</p>
 </section>
 <section id="fit-and-test" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="fit-and-test"><span class="header-section-number">4.3</span> Fit and Test</h2>
-<p>Having chosen the model and its hyperparameters using training data only, we fit this pipeline once on the full training set and evaluate it once on the held-out test set. The test results were not used to change any modelling choice.</p>
-<div id="cell-final-fit-and-test" class="cell" data-execution_count="6">
-<div id="final-fit-and-test" class="cell-output cell-output-display" data-execution_count="6">
+<p>Having chosen the model and its hyperparameters using training data only, we fit this pipeline once on the full training set and evaluate it once on the held-out test set (<a href="#tbl-test-scores" class="quarto-xref">Table 5</a>). The test results were not used to change any modelling choice.</p>
+<div class="cell" data-execution_count="6">
+<div id="tbl-test-scores" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-scores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 5: Macro F1 and accuracy of the selected model on the held-out test set.
+</figcaption>
+<div aria-describedby="tbl-test-scores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">best_model</th>
-<th data-quarto-table-cell-role="th">test_macro_f1</th>
-<th data-quarto-table-cell-role="th">test_accuracy</th>
+<th data-quarto-table-cell-role="th">Test macro F1</th>
+<th data-quarto-table-cell-role="th">Test accuracy</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Model</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
-<td>RBF SVC</td>
-<td>0.78775</td>
-<td>0.787879</td>
+<th data-quarto-table-cell-role="th">RBF SVC</th>
+<td>0.788</td>
+<td>0.788</td>
 </tr>
 </tbody>
 </table>
@@ -2651,15 +2671,18 @@ Table 3: Five-fold cross-validation results on the training set (mean and stand
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 </section>
 <section id="final-results" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="final-results"><span class="header-section-number">4.4</span> Final Results</h2>
-<p>On the test set, the final <strong>RBF SVC</strong> model achieves a macro F1 of <strong>0.788</strong> and an accuracy of 0.788, compared with a macro F1 of 0.041 for the dummy baseline. This is close to the cross-validated estimate of 0.797, a difference of -0.010. <a href="#tbl-test-report" class="quarto-xref">Table 4</a> gives per-class performance, and <a href="#fig-confusion" class="quarto-xref">Figure 4</a> shows which classes are confused.</p>
+<p>On the test set, the final <strong>RBF SVC</strong> model achieves a macro F1 of <strong>0.788</strong> and an accuracy of 0.788, compared with a macro F1 of 0.041 for the dummy baseline. This is close to the cross-validated estimate of 0.797, a difference of -0.010. <a href="#tbl-test-report" class="quarto-xref">Table 6</a> gives per-class performance, and <a href="#fig-confusion" class="quarto-xref">Figure 4</a> shows which classes are confused.</p>
 <div class="cell" data-execution_count="7">
 <div id="tbl-test-report" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-report-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4: Per-class precision, recall and F1 on the held-out test set.
+Table 6: Per-class precision, recall and F1 on the held-out test set.
 </figcaption>
 <div aria-describedby="tbl-test-report-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="7">
@@ -2686,58 +2709,58 @@ Table 4: Per-class precision, recall and F1 on the held-out test set.
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Insufficient_Weight</th>
-<td>0.902778</td>
-<td>0.812500</td>
-<td>0.855263</td>
+<td>0.903</td>
+<td>0.812</td>
+<td>0.855</td>
 <td>80.0</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Normal_Weight</th>
-<td>0.487805</td>
-<td>0.705882</td>
-<td>0.576923</td>
+<td>0.488</td>
+<td>0.706</td>
+<td>0.577</td>
 <td>85.0</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Overweight_Level_I</th>
-<td>0.791045</td>
-<td>0.638554</td>
-<td>0.706667</td>
+<td>0.791</td>
+<td>0.639</td>
+<td>0.707</td>
 <td>83.0</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Overweight_Level_II</th>
-<td>0.726027</td>
-<td>0.609195</td>
-<td>0.662500</td>
+<td>0.726</td>
+<td>0.609</td>
+<td>0.662</td>
 <td>87.0</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Obesity_Type_I</th>
-<td>0.796296</td>
-<td>0.811321</td>
-<td>0.803738</td>
+<td>0.796</td>
+<td>0.811</td>
+<td>0.804</td>
 <td>106.0</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Obesity_Type_II</th>
-<td>0.930233</td>
-<td>0.898876</td>
-<td>0.914286</td>
+<td>0.930</td>
+<td>0.899</td>
+<td>0.914</td>
 <td>89.0</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Obesity_Type_III</th>
-<td>0.989796</td>
-<td>1.000000</td>
-<td>0.994872</td>
+<td>0.990</td>
+<td>1.000</td>
+<td>0.995</td>
 <td>97.0</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">macro avg</th>
-<td>0.803426</td>
-<td>0.782333</td>
-<td>0.787750</td>
+<td>0.803</td>
+<td>0.782</td>
+<td>0.788</td>
 <td>627.0</td>
 </tr>
 </tbody>
@@ -2759,7 +2782,7 @@ Figure 4: Confusion matrix on the held-out test set. Rows are observed classes 
 </figcaption>
 </figure>
 </div>
-<p>The most frequent errors involve the normal weight class, which has an F1 of 0.577 (<a href="#tbl-test-report" class="quarto-xref">Table 4</a>). Its recall is 0.706, but its precision is only 0.488: the model predicted normal weight for 123 test observations, and only 60 of them were truly normal weight. Many of the other classes’ errors fall into this category (<a href="#fig-confusion" class="quarto-xref">Figure 4</a>). The two overweight classes also score lower (F1 of 0.707 and 0.662). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of 0.914 and 0.995). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.</p>
+<p>The most frequent errors involve the normal weight class, which has an F1 of 0.577 (<a href="#tbl-test-report" class="quarto-xref">Table 6</a>). Its recall is 0.706, but its precision is only 0.488: the model predicted normal weight for 123 test observations, and only 60 of them were truly normal weight. Many of the other classes’ errors fall into this category (<a href="#fig-confusion" class="quarto-xref">Figure 4</a>). The two overweight classes also score lower (F1 of 0.707 and 0.662). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of 0.914 and 0.995). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.</p>
 <p>Because about 77% of the records in this dataset are synthetic <span class="citation" data-cites="mendoza2019">(<a href="#ref-mendoza2019" role="doc-biblioref"><span class="nocase">Mendoza Palechor and de la Hoz Manotas</span> 2019</a>)</span>, these scores may be optimistic compared with performance on independently collected survey data.</p>
 </section>
 </section>
