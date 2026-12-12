@@ -30,7 +30,7 @@ data/raw/obesity_raw.csv : scripts/download_data.py
 # split it into a training set (70%) and a test set (30%).
 # One command makes both files, so both are targets.
 data/processed/obesity_train.csv data/processed/obesity_test.csv : data/raw/obesity_raw.csv \
-		scripts/clean_validate_split.py src/validate_csv_header.py
+		scripts/clean_validate_split.py src/validate_csv_header.py src/validate_data.py
 	uv run python scripts/clean_validate_split.py \
 		--input data/raw/obesity_raw.csv \
 		--train-out data/processed/obesity_train.csv \
