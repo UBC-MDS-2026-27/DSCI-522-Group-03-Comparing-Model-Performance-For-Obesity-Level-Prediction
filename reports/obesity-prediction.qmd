@@ -22,6 +22,7 @@ comparison = pd.read_csv("../results/tables/cv_results.csv", index_col = 0)
 model_summary = pd.read_csv("../results/tables/model_summary.csv")
 report = pd.read_csv("../results/tables/test_report.csv", index_col = 0)
 confusion_stats = pd.read_csv("../results/tables/confusion_matrix.csv", index_col = 0)
+err = pd.read_csv("../results/tables/error_summary.csv").iloc[0]
 ```
 
 # Summary
@@ -154,7 +155,13 @@ report.round(3)
 confusion_stats
 ```
 
-The most frequent errors involve the normal weight class, which has an F1 of `{python} f"{report.loc["Normal_Weight", "f1-score"]:.3f}"` (@tbl-test-report). Its recall is `{python} f"{report.loc["Normal_Weight", "recall"]:.3f}"`, but its precision is only `{python} f"{report.loc["Normal_Weight", "precision"]:.3f}"`: the model predicted normal weight for `{python} int(confusion_stats["Normal_Weight"].sum())` test observations, and only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` of them were truly normal weight. Many of the other classes' errors fall into this category (@fig-confusion). The two overweight classes also score lower (F1 of `{python} f"{report.loc["Overweight_Level_I", "f1-score"]:.3f}"` and `{python} f"{report.loc["Overweight_Level_II", "f1-score"]:.3f}"`). Most errors are between neighbouring categories, although some observations skip categories. In contrast, obesity types II and III are rarely confused with other classes (F1 of `{python} f"{report.loc["Obesity_Type_II", "f1-score"]:.3f}"` and `{python} f"{report.loc["Obesity_Type_III", "f1-score"]:.3f}"`). This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses.
+The most frequent errors involve the normal weight class, which has an F1 of `{python} f"{report.loc["Normal_Weight", "f1-score"]:.3f}"` (@tbl-test-report). Its recall is `{python} f"{report.loc["Normal_Weight", "recall"]:.3f}"`, but its precision is only `{python} f"{report.loc["Normal_Weight", "precision"]:.3f}"`: the model predicted normal weight for `{python} int(confusion_stats["Normal_Weight"].sum())` test observations, and only `{python} int(confusion_stats.loc["Normal_Weight", "Normal_Weight"])` of them were truly normal weight. `{python} int(err.n_into_normal)` of the `{python} int(err.n_errors)` errors are predictions of normal weight, and `{python} int(err.n_skip_into_normal)` of those skip at least one category (@fig-confusion).
+
+Many of the other classes' errors fall into this category (@fig-confusion). The two overweight classes also score lower (F1 of `{python} f"{report.loc["Overweight_Level_I", "f1-score"]:.3f}"` and `{python} f"{report.loc["Overweight_Level_II", "f1-score"]:.3f}"`). 
+
+About half of the errors (`{python} int(err.n_one_step)` of `{python} int(err.n_errors)`, `{python} f"{err.share_one_step:.1%}"`) are between neighbouring categories. This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses. The other `{python} f"{err.share_skip:.1%}"` skip at least one category, which this explanation does not cover: for example, `{python} int(err.ow2_to_normal)` of the `{python} int(err.ow2_total)` overweight level II observations were predicted as normal weight. We did not investigate these errors further.
+
+In contrast, obesity types II and III are rarely confused with other classes (F1 of `{python} f"{report.loc["Obesity_Type_II", "f1-score"]:.3f}"` and `{python} f"{report.loc["Obesity_Type_III", "f1-score"]:.3f}"`).
 
 Because about 77% of the records in this dataset are synthetic [@mendoza2019], these scores may be optimistic compared with performance on independently collected survey data.
 

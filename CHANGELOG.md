@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
     Added the `docker compose pull` step. ([#41](https://github.com/<org>/<repo>/pull/41))
 -   **Peer review (reviewer: @their-username):** figure 2 had no axis labels. #sample
     Labelled both axes in `scripts/eda.py`. ([#45](https://github.com/<org>/<repo>/pull/45))
+-   **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 1):** the paragraph under Table 4 (Final Results) said that most errors are between neighbouring categories and that only some skip categories, but Figure 4 shows 70 of the 133 errors (52.6%) are one category away and 63 (47.4%) skip at least one category. The boundary explanation only fits the one-step errors.
+  Added `results/tables/error_summary.csv` to `scripts/model.py` (counts of one-step and skipping errors, and errors predicted as normal weight). Rewrote the paragraph to report these shares with inline code, to say that nearly half of the errors skip a category, and to keep the boundary explanation for the one-step errors only ([pull request](<link-to-your-PR>)).
 
 ### Added
 
