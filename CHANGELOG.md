@@ -7,7 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixes from earlier feedback (Milestone 4)
 
-
 -   **Peer review (reviewer: @ivantse08):** 3. References and formatting
     Fixed the format by changing to references.bib. ([#23](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7566561114))
     (the `import` and `pd.read_csv()` cells above each table).
@@ -25,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
     Added the `docker compose pull` step. ([#41](https://github.com/<org>/<repo>/pull/41))
 -   **Peer review (reviewer: @their-username):** figure 2 had no axis labels. #sample
     Labelled both axes in `scripts/eda.py`. ([#45](https://github.com/<org>/<repo>/pull/45))
+-   **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 2):** the dummy classifier macro f1 of 0.41 is determined by dividing the score of one class by 7. Thus, comments such as "far better than a simple baseline" need to refined to exlain the reasoning more clearly rather than just f1 score
+  Reworded the baseline comparison in Summary and Model Comparison to say the dummy's macro F1 is low by construction and added its accuracy and the 1/7 random-guess reference ([pull request](<link to pull request>)).
 
 ### Added
 
