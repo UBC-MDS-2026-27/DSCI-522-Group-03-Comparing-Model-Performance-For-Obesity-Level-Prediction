@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 -   **Peer review (reviewers: @Gaudium-D, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7567307005), point 1; @ivantse08, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7566561114), point 1):** the Model Comparison section said the 0.229 gap in validation macro F1 between the RBF SVC and logistic regression was more than ten times the fold standard deviation of either model, but it is about 7 times the SVC's (0.033) and 5 times logistic regression's (0.045), and the conclusion was worded too strongly.
     Corrected the sentence: both ratios are now computed from the cross-validation results instead of typed by hand, and the text says the gap is substantially larger than the fold-to-fold variation without ruling it out. ([#147](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/147))
+-   **Peer review (reviewer: @colbyy03, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7566973411)point 2):** the tables in sections 4.2 and 4.3 had no table numbers and a stray 0 column, and the per-class test table had unrounded numbers.
+    Gave both tables a label and caption with readable column names and no index column, referenced them in the text, and rounded the per-class table to 3 decimals. ([#132](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/132))
     
 #### Raghav Haralalka
 
