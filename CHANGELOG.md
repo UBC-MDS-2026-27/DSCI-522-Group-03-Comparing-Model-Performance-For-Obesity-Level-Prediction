@@ -28,10 +28,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
     Corrected the sentence: both ratios are now computed from the cross-validation results instead of typed by hand, and the text says the gap is substantially larger than the fold-to-fold variation without ruling it out. ([#147](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/147))
 -   **Peer review (reviewer: @colbyy03, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7566973411)point 2):** the tables in sections 4.2 and 4.3 had no table numbers and a stray 0 column, and the per-class test table had unrounded numbers.
     Gave both tables a label and caption with readable column names and no index column, referenced them in the text, and rounded the per-class table to 3 decimals. ([#132](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/132))
-    
+-   **TA, Milestone 2:** the README didn't say how to pull the image. #sample
+    Added the `docker compose pull` step. ([#41](https://github.com/<org>/<repo>/pull/41))
+
 #### Raghav Haralalka
-
-
+-   **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 2):** the dummy classifier macro f1 of 0.041 is determined by dividing the score of one class by 7. Thus, comments such as "far better than a simple baseline" need to refined to exlain the reasoning more clearly rather than just f1 score
+  Reworded the baseline comparison in Summary and Model Comparison to say the dummy's macro F1 is low by construction and added its accuracy and the 1/7 random-guess reference ([pull request](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/156)).
 
 ### Added
 
