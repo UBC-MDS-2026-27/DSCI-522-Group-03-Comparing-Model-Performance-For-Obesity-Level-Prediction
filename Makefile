@@ -52,6 +52,7 @@ results/figures/eda_categorical_by_class.png : data/processed/obesity_train.csv 
 # the confusion-matrix figure and the fitted model.
 results/tables/cv_results.csv results/tables/model_summary.csv \
 results/tables/test_report.csv results/tables/confusion_matrix.csv \
+results/tables/error_summary.csv \
 results/figures/confusion_matrix.png results/models/final_model.pickle : data/processed/obesity_train.csv \
 		data/processed/obesity_test.csv \
 		scripts/model.py src/build_preprocessor.py src/extract_best_scores.py
@@ -76,6 +77,7 @@ reports/obesity-prediction.html reports/obesity-prediction.pdf : reports/obesity
 		results/tables/model_summary.csv \
 		results/tables/test_report.csv \
 		results/tables/confusion_matrix.csv \
+		results/tables/error_summary.csv \
 		data/processed/obesity_train.csv
 	uv run quarto render reports/obesity-prediction.qmd
 

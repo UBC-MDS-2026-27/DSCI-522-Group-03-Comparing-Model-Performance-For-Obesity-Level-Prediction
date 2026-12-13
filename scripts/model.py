@@ -238,6 +238,33 @@ def main(train_data, test_data, results_dir, seed):
     ).reindex(index=CLASS_ORDER, columns=CLASS_ORDER, fill_value=0)
     cm.to_csv(tables_dir / "confusion_matrix.csv")
 
+    # Table: how far off the errors are (distance = categories apart)
+    n_classes = len(CLASS_ORDER)
+    distance = pd.DataFrame(
+        [[abs(i - j) for j in range(n_classes)] for i in range(n_classes)],
+        index=cm.index,
+        columns=cm.columns,
+    )
+    n_errors = int(cm.sum().sum() - sum(cm.loc[c, c] for c in CLASS_ORDER))
+    n_one_step = int(cm.where(distance == 1).sum().sum())
+    normal, ow2 = "Normal_Weight", "Overweight_Level_II"
+    error_summary = pd.DataFrame(
+        [
+            {
+                "n_errors": n_errors,
+                "n_one_step": n_one_step,
+                "n_skip": n_errors - n_one_step,
+                "share_one_step": n_one_step / n_errors,
+                "share_skip": (n_errors - n_one_step) / n_errors,
+                "n_into_normal": int(cm[normal].sum() - cm.loc[normal, normal]),
+                "n_skip_into_normal": int(cm[normal].where(distance[normal] >= 2).sum()),
+                "ow2_total": int(cm.loc[ow2].sum()),
+                "ow2_to_normal": int(cm.loc[ow2, normal]),
+            }
+        ]
+    )
+    error_summary.to_csv(tables_dir / "error_summary.csv", index=False)
+
     # Figure: confusion matrix heatmap, with readable class names
     display_order = [CLASS_LABELS[c] for c in CLASS_ORDER]
     cm_long = (
