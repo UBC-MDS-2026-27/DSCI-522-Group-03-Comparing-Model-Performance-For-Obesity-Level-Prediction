@@ -62,6 +62,28 @@ def test_validate_values_rejects_out_of_range_age(valid_values):
         validate_values(valid_values)
 
 
+def test_validate_values_accepts_body_range_endpoints(valid_values):
+    valid_values["Height"] = [1.0, 2.5]
+    valid_values["Weight"] = [20, 300]
+
+    assert validate_values(valid_values) is None
+
+
+def test_validate_values_rejects_height_in_centimetres(valid_values):
+    valid_values.loc[0, "Height"] = 170
+
+    with pytest.raises(click.ClickException, match=r"Column 'Height'.*in_range"):
+        validate_values(valid_values)
+
+
+@pytest.mark.parametrize("weight", [0, 500])
+def test_validate_values_rejects_impossible_weight(valid_values, weight):
+    valid_values.loc[0, "Weight"] = weight
+
+    with pytest.raises(click.ClickException, match=r"Column 'Weight'.*in_range"):
+        validate_values(valid_values)
+
+
 def test_validate_values_rejects_unknown_category(valid_values):
     valid_values.loc[0, "Gender"] = "Unknown"
 
