@@ -78,7 +78,7 @@ reports/obesity-prediction.html reports/obesity-prediction.pdf : reports/obesity
 		results/tables/test_report.csv \
 		results/tables/confusion_matrix.csv \
 		results/tables/error_summary.csv \
-		data/processed/obesity_train.csv
+		results/tables/eda_numeric_summary.csv
 	uv run quarto render reports/obesity-prediction.qmd
 
 # 6. Publish the report on GitHub Pages, which serves the docs/ folder:

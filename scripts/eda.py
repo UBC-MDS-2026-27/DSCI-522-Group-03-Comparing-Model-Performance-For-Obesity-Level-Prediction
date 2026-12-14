@@ -91,7 +91,7 @@ def main(training_data, results_to):
     obesity_train = pd.read_csv(training_data)
 
     # Table: summary statistics of the numeric features
-    numeric_summary = obesity_train.describe().T.round(2)
+    numeric_summary = obesity_train.describe().T.round(3).rename(index=NUMERIC_LABELS)
     numeric_summary.to_csv(
         os.path.join(tables_dir, "eda_numeric_summary.csv"), index_label="feature"
     )
