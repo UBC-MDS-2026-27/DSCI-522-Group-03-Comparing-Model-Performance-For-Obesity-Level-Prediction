@@ -76,7 +76,10 @@ CATEGORICAL_LABELS = {
     "--results-to",
     type=str,
     required=True,
-    help="Folder to save results in: tables go to <folder>/tables/ and figures to <folder>/figures/ (e.g. results).",
+    help=(
+        "Folder to save results in: tables go to <folder>/tables/ "
+        "and figures to <folder>/figures/ (e.g. results)."
+    ),
 )
 def main(training_data, results_to):
     """Create and save the EDA tables and figures for the training data."""
@@ -162,7 +165,10 @@ def main(training_data, results_to):
     categorical_by_class = (
         alt.Chart(categorical_melted, width=250, height=120)
         .transform_calculate(
-            group=f"datum.NObeyesdad == '{focus_class}' ? '{focus_label}' : 'Other categories'",
+            group=(
+                f"datum.NObeyesdad == '{focus_class}' "
+                f"? '{focus_label}' : 'Other categories'"
+            ),
             group_order=f"datum.NObeyesdad == '{focus_class}' ? 0 : 1",
         )
         .mark_bar()

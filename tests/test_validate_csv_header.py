@@ -20,5 +20,7 @@ def test_accepts_single_column_header():
 
 
 def test_rejects_a_duplicate_column():
-    with pytest.raises(ValueError, match="Each expected column must appear exactly once"):
+    with pytest.raises(
+        ValueError, match="Each expected column must appear exactly once"
+    ):
         validate_csv_header(["Age", "Gender", "Age"], {"Age", "Gender"})

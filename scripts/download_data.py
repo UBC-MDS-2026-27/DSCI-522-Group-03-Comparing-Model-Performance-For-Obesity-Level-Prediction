@@ -37,7 +37,9 @@ def main(url, write_to):
 
     # Stop if --write-to is not a .csv file path
     if Path(write_to).suffix != ".csv":
-        raise click.ClickException(f"--write-to must be a path ending in .csv, but got {write_to}.")
+        raise click.ClickException(
+            f"--write-to must be a path ending in .csv, but got {write_to}."
+        )
 
     # extract the single CSV file from the zip archive and write it to disk
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:

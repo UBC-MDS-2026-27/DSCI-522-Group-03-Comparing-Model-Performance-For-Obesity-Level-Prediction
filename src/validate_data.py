@@ -117,12 +117,18 @@ def validate_training_data(train):
             # Check 9: Every class is present within the expected proportions.
             pa.Check(
                 target_distribution_ok,
-                error="Each weight-status class should make up 10-20% of the training data.",
+                error=(
+                    "Each weight-status class should make up 10-20% "
+                    "of the training data."
+                ),
             ),
             # Check 10: No feature is too strongly correlated with the target.
             pa.Check(
                 target_feature_corr_ok,
-                error="A feature is too strongly correlated with the target (possible leakage).",
+                error=(
+                    "A feature is too strongly correlated with the target "
+                    "(possible leakage)."
+                ),
             ),
             # Check 11: No two features are too strongly correlated.
             pa.Check(
