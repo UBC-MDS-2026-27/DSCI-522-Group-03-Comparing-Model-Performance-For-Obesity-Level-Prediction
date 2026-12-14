@@ -14,6 +14,16 @@ NUMERIC_RANGES = {
     "TUE": (0, 2),
 }
 
+# Height (metres) and weight (kilograms) must be physically plausible for the
+# survey's participants, aged 14 to 61. The bounds allow any real person of
+# that age, but reject impossible values and unit mistakes, such as a height
+# of 170 entered in centimetres instead of 1.70 m. They are kept apart from
+# NUMERIC_RANGES because they define the target, so they are not features.
+BODY_RANGES = {
+    "Height": (1.0, 2.5),
+    "Weight": (20, 300),
+}
+
 YES_NO = ("yes", "no")
 FREQUENCY_LEVELS = ("no", "Sometimes", "Frequently", "Always")
 TARGET_LEVELS = (
@@ -44,7 +54,7 @@ CATEGORY_LEVELS = {
     "NObeyesdad": TARGET_LEVELS,
 }
 
-NUMERIC_COLUMNS = (*NUMERIC_RANGES, "Height", "Weight")
+NUMERIC_COLUMNS = (*NUMERIC_RANGES, *BODY_RANGES)
 MIN_CLASS_PROP, MAX_CLASS_PROP = 0.10, 0.20
 MAX_ABS_CORR = 0.9
 
@@ -61,12 +71,8 @@ def validate_values(data):
         for name, (low, high) in NUMERIC_RANGES.items()
     }
 
-    for name in ("Height", "Weight"):
-        columns[name] = pa.Column(
-            checks=pa.Check.in_range(
-                0, float("inf"), include_min=False, include_max=False
-            )
-        )
+    for name, (low, high) in BODY_RANGES.items():
+        columns[name] = pa.Column(checks=pa.Check.in_range(low, high))
 
     # Check 8: Categories are allowed and each column has at least two levels.
     for name, levels in CATEGORY_LEVELS.items():
