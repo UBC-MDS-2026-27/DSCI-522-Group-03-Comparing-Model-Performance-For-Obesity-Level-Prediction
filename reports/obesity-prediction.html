@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Anuoluwapo Akinkunmi, Raghav Haralalka, Sebastian Tenorio, Han Bao">
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-12-14">
 
 <title>Comparing model performances for predicting obesity levels</title>
 <style>
@@ -2269,7 +2269,7 @@ main p, main li { text-align: justify; hyphens: auto; }
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-13</p>
+      <p class="date">2026-12-14</p>
     </div>
   </div>
   
@@ -2301,6 +2301,15 @@ main p, main li { text-align: justify; hyphens: auto; }
 <section id="exploratory-data-analysis" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="exploratory-data-analysis"><span class="header-section-number">3.2</span> Exploratory data analysis</h2>
 <p>This section describes how we explored the training data. We first summarized the numeric features in the training set (<a href="#tbl-numeric-summary" class="quarto-xref">Table 1</a>), checked the balance of the seven weight-status categories (<a href="#fig-class-balance" class="quarto-xref">Figure 1</a>), and compared the distribution of each feature across categories (<a href="#fig-numeric-by-class" class="quarto-xref">Figure 2</a> and <a href="#fig-categorical-by-class" class="quarto-xref">Figure 3</a>).</p>
+<p>The numeric features other than age are answers to multiple-choice survey questions <span class="citation" data-cites="mendoza2019">(<a href="#ref-mendoza2019" role="doc-biblioref"><span class="nocase">Mendoza Palechor and de la Hoz Manotas</span> 2019</a>)</span>. The dataset stores them as numbers, from the first answer option (lowest value) to the last:</p>
+<ul>
+<li><strong>Vegetable consumption frequency:</strong> 1 to 3, from never to always.</li>
+<li><strong>Number of main meals per day:</strong> 1 to 4, from one or two meals to more than three.</li>
+<li><strong>Daily water intake:</strong> 1 to 3, from less than one litre to more than two litres.</li>
+<li><strong>Physical activity frequency:</strong> 0 to 3, from none to four or five days a week.</li>
+<li><strong>Time using technology devices:</strong> 0 to 2, from zero to two hours to more than five hours.</li>
+</ul>
+<p>Most values in the synthetic records fall between these whole-number steps, so a value such as 2.44 lies between two answer options.</p>
 <div class="cell" data-execution_count="2">
 <div id="tbl-numeric-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2325,10 +2334,21 @@ Table 1: Summary statistics of the numeric features in the training set.
 <th data-quarto-table-cell-role="th">75%</th>
 <th data-quarto-table-cell-role="th">max</th>
 </tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">feature</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Age (years)</th>
 <td>1460.0</td>
 <td>24.612</td>
 <td>6.574</td>
@@ -2339,7 +2359,7 @@ Table 1: Summary statistics of the numeric features in the training set.
 <td>61.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">FCVC</th>
+<th data-quarto-table-cell-role="th">Vegetable consumption frequency</th>
 <td>1460.0</td>
 <td>2.434</td>
 <td>0.529</td>
@@ -2350,7 +2370,7 @@ Table 1: Summary statistics of the numeric features in the training set.
 <td>3.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">NCP</th>
+<th data-quarto-table-cell-role="th">Number of main meals per day</th>
 <td>1460.0</td>
 <td>2.695</td>
 <td>0.769</td>
@@ -2361,7 +2381,7 @@ Table 1: Summary statistics of the numeric features in the training set.
 <td>4.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">CH2O</th>
+<th data-quarto-table-cell-role="th">Daily water intake</th>
 <td>1460.0</td>
 <td>1.986</td>
 <td>0.609</td>
@@ -2372,7 +2392,7 @@ Table 1: Summary statistics of the numeric features in the training set.
 <td>3.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">FAF</th>
+<th data-quarto-table-cell-role="th">Physical activity frequency</th>
 <td>1460.0</td>
 <td>1.004</td>
 <td>0.852</td>
@@ -2383,7 +2403,7 @@ Table 1: Summary statistics of the numeric features in the training set.
 <td>3.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">TUE</th>
+<th data-quarto-table-cell-role="th">Time using technology devices</th>
 <td>1460.0</td>
 <td>0.634</td>
 <td>0.603</td>
@@ -2440,7 +2460,7 @@ Figure 3: Proportion of training-set observations classified as Obesity Type II
 <p>The analysis was carried out using the Python programming language <span class="citation" data-cites="python">(<a href="#ref-python" role="doc-biblioref">Van Rossum and Drake 2009</a>)</span> and the packages requests <span class="citation" data-cites="requests">(<a href="#ref-requests" role="doc-biblioref">Reitz 2011</a>)</span>, NumPy <span class="citation" data-cites="numpy">(<a href="#ref-numpy" role="doc-biblioref"><span class="nocase">Harris et al.</span> 2020</a>)</span>, pandas <span class="citation" data-cites="pandas">(<a href="#ref-pandas" role="doc-biblioref">McKinney 2010</a>)</span>, Altair <span class="citation" data-cites="altair">(<a href="#ref-altair" role="doc-biblioref"><span class="nocase">VanderPlas et al.</span> 2018</a>)</span> and scikit-learn <span class="citation" data-cites="scikit-learn">(<a href="#ref-scikit-learn" role="doc-biblioref"><span class="nocase">Pedregosa et al.</span> 2011</a>)</span>. Parts of the code used to perform the analysis and create this report were adapted from <a href="https://github.com/UBC-MDS/DSCI_522_project-template-breast-cancer-predictor" class="uri">https://github.com/UBC-MDS/DSCI_522_project-template-breast-cancer-predictor</a>.</p>
 <section id="preprocessing" class="level3" data-number="3.3.1">
 <h3 data-number="3.3.1" class="anchored" data-anchor-id="preprocessing"><span class="header-section-number">3.3.1</span> Preprocessing</h3>
-<p>Before modelling, we prepared the features so that all three classifiers could use them. The numeric features (age, vegetable consumption frequency, number of main meals, daily water intake, physical activity frequency, and time spent using technology devices) were standardized to have a mean of zero and a standard deviation of one, because logistic regression and support vector classifiers are sensitive to the scale of their inputs. Several of these features were originally recorded on short integer scales, but most values in the dataset are not whole numbers because of the synthetic records, so we treated them as continuous rather than categorical. The binary features (gender, family history of overweight, frequent consumption of high-calorie food, smoking, and calorie monitoring) were each converted to a single 0/1 indicator. Eating between meals and alcohol consumption were ordinal encoded from least to most frequent (“no”, “sometimes”, “frequently”, “always”) to preserve their natural order, and the usual mode of transportation was one-hot encoded because its categories have no order, ignoring any category not seen during training. All preprocessing steps were combined with each model in a pipeline, so that they were learned only from the training data within each cross-validation fold and no information from the test data influenced the preprocessing.</p>
+<p>Before modelling, we prepared the features so that all three classifiers could use them. The numeric features (age, vegetable consumption frequency, number of main meals, daily water intake, physical activity frequency, and time spent using technology devices) were standardized to have a mean of zero and a standard deviation of one, because logistic regression and support vector classifiers are sensitive to the scale of their inputs. Several of these features were originally recorded on short integer scales described in the exploratory data analysis, but most values in the dataset are not whole numbers because of the synthetic records, so we treated them as continuous rather than categorical. The binary features (gender, family history of overweight, frequent consumption of high-calorie food, smoking, and calorie monitoring) were each converted to a single 0/1 indicator. Eating between meals and alcohol consumption were ordinal encoded from least to most frequent (“no”, “sometimes”, “frequently”, “always”) to preserve their natural order, and the usual mode of transportation was one-hot encoded because its categories have no order, ignoring any category not seen during training. All preprocessing steps were combined with each model in a pipeline, so that they were learned only from the training data within each cross-validation fold and no information from the test data influenced the preprocessing.</p>
 </section>
 </section>
 <section id="model-selection" class="level2" data-number="3.4">
@@ -2783,8 +2803,7 @@ Figure 4: Confusion matrix on the held-out test set. Rows are observed classes 
 </figure>
 </div>
 <p>The most frequent errors involve the normal weight class, which has an F1 of 0.577 (<a href="#tbl-test-report" class="quarto-xref">Table 6</a>). Its recall is 0.706, but its precision is only 0.488: the model predicted normal weight for 123 test observations, and only 60 of them were truly normal weight. 63 of the 133 errors are predictions of normal weight, and 28 of those skip at least one category (<a href="#fig-confusion" class="quarto-xref">Figure 4</a>).</p>
-<p>Many of the other classes’ errors fall into this category (<a href="#fig-confusion" class="quarto-xref">Figure 4</a>). The two overweight classes also score lower (F1 of 0.707 and 0.662).</p>
-<p>About half of the errors (70 of 133, 52.6%) are between neighbouring categories. This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses. The other 47.4% skip at least one category, which this explanation does not cover: for example, 17 of the 87 overweight level II observations were predicted as normal weight. We did not investigate these errors further.</p>
+<p>The two overweight classes also score lower (F1 of 0.707 and 0.662). About half of the errors (70 of 133, 52.6%) are between neighbouring categories. This is plausible because the labels were defined from body mass index, which our models cannot see (height and weight were excluded), so people near a category boundary can have very similar survey responses. The other 47.4% skip at least one category, which this explanation does not cover: for example, 17 of the 87 overweight level II observations were predicted as normal weight. We did not investigate these errors further.</p>
 <p>In contrast, obesity types II and III are rarely confused with other classes (F1 of 0.914 and 0.995).</p>
 <p>Because about 77% of the records in this dataset are synthetic <span class="citation" data-cites="mendoza2019">(<a href="#ref-mendoza2019" role="doc-biblioref"><span class="nocase">Mendoza Palechor and de la Hoz Manotas</span> 2019</a>)</span>, these scores may be optimistic compared with performance on independently collected survey data.</p>
 </section>
