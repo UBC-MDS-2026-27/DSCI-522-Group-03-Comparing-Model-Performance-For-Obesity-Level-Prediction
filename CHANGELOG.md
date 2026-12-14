@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
     Corrected the sentence: both ratios are now computed from the cross-validation results instead of typed by hand, and the text says the gap is substantially larger than the fold-to-fold variation without ruling it out. ([#147](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/147))
 -   **TA, Milestone 3 (Q4):** the code did not follow the black style guide.
     Added `black` to the environment and formatted all Python code in `scripts/`, `src/` and `tests/` with it, also shortening the long strings black does not split. ([#158](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/158))
+-   **TA, Milestone 3 (Q5):** the height and weight check allowed impossible values (any value above 0, with no upper limit).
+    Gave both realistic ranges (height 1.0–2.5 m, weight 20–300 kg) that also catch unit mistakes such as heights in centimetres, and added tests that impossible values are rejected. ([#159](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/159))
 
 #### Raghav Haralalka
 -   **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 1):** the paragraph under Table 4 (Final Results) said that most errors are between neighbouring categories and that only some skip categories, but Figure 4 shows 70 of the 133 errors (52.6%) are one category away and 63 (47.4%) skip at least one category. The boundary explanation only fits the one-step errors.
