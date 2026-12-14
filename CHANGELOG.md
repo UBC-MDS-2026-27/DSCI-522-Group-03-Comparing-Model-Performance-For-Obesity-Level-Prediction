@@ -40,6 +40,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   Reworded the baseline comparison in Summary and Model Comparison to say the dummy's macro F1 is low by construction and added its accuracy and the 1/7 random-guess reference ([pull request](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/156)).
 - **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 3):** Table 1 used the raw column codes (e.g. `CH2O`, `FAF`) while Figure 2 and the text used readable names, and the report never explained what the numeric survey values mean (for example what a 2 for daily water intake or a 1 for physical activity stands for), so readers could not interpret the EDA or see why values like 2.44 are unusual.
   Renamed the rows of Table 1 to the same readable names as Figure 2 (`scripts/eda.py`; the report now reads `results/tables/eda_numeric_summary.csv`). Added a short paragraph with a bullet list to the Exploratory data analysis section giving, for each of the five survey features, the range of stored values and the answer options from lowest to highest, cited to the dataset paper, and noting that the synthetic records contain values between the whole-number steps ([pull request](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/157)).
+- **TA, Milestone 3 (Q6):** The report is not reading the eda_numeric_summary.csv.
+  Updated the report to use eda_numeric_summary.csv instead of obesity_train.csv.
 
 ### Added
 
