@@ -4,6 +4,7 @@ Checks the raw data's format, columns, missing values, types, duplicates,
 value ranges and category levels, then splits it and checks the training
 data's target distribution and correlations before writing both files.
 """
+
 import numpy as np
 import csv
 import os
@@ -15,7 +16,6 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaError
 from sklearn.model_selection import train_test_split
-
 
 # Allow direct execution from scripts/ to import the project's src modules.
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))

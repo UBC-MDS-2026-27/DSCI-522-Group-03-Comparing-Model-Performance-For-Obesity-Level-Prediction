@@ -257,7 +257,9 @@ def main(train_data, test_data, results_dir, seed):
                 "share_one_step": n_one_step / n_errors,
                 "share_skip": (n_errors - n_one_step) / n_errors,
                 "n_into_normal": int(cm[normal].sum() - cm.loc[normal, normal]),
-                "n_skip_into_normal": int(cm[normal].where(distance[normal] >= 2).sum()),
+                "n_skip_into_normal": int(
+                    cm[normal].where(distance[normal] >= 2).sum()
+                ),
                 "ow2_total": int(cm.loc[ow2].sum()),
                 "ow2_to_normal": int(cm.loc[ow2, normal]),
             }
