@@ -28,8 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
     Corrected the sentence: both ratios are now computed from the cross-validation results instead of typed by hand, and the text says the gap is substantially larger than the fold-to-fold variation without ruling it out. ([#147](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/147))
 -   **Peer review (reviewer: @colbyy03, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7566973411)point 2):** the tables in sections 4.2 and 4.3 had no table numbers and a stray 0 column, and the per-class test table had unrounded numbers.
     Gave both tables a label and caption with readable column names and no index column, referenced them in the text, and rounded the per-class table to 3 decimals. ([#132](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/132))
--   **TA, Milestone 2:** the README didn't say how to pull the image. #sample
-    Added the `docker compose pull` step. ([#41](https://github.com/<org>/<repo>/pull/41))
+-   **TA, Milestone 3 (Q4):** the code did not follow the black style guide.
+    Added `black` to the environment and formatted all Python code in `scripts/`, `src/` and `tests/` with it, also shortening the long strings black does not split. ([#158](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-03-Comparing-Model-Performance-For-Obesity-Level-Prediction/pull/158))
 
 #### Raghav Haralalka
 -   **Peer review (reviewer: @LaithNidal, [review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/23#issuecomment-7603035271), point 1):** the paragraph under Table 4 (Final Results) said that most errors are between neighbouring categories and that only some skip categories, but Figure 4 shows 70 of the 133 errors (52.6%) are one category away and 63 (47.4%) skip at least one category. The boundary explanation only fits the one-step errors.
