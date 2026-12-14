@@ -2222,7 +2222,13 @@ main p, main li { text-align: justify; hyphens: auto; }
   <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods"><span class="header-section-number">3</span> Methods</a>
   <ul class="collapse">
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data"><span class="header-section-number">3.1</span> Data</a></li>
-  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis"><span class="header-section-number">3.2</span> Exploratory data analysis</a></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis"><span class="header-section-number">3.2</span> Exploratory data analysis</a>
+  <ul class="collapse">
+  <li><a href="#numeric-features" id="toc-numeric-features" class="nav-link" data-scroll-target="#numeric-features"><span class="header-section-number">3.2.1</span> Numeric Features</a></li>
+  <li><a href="#class-balance" id="toc-class-balance" class="nav-link" data-scroll-target="#class-balance"><span class="header-section-number">3.2.2</span> Class Balance</a></li>
+  <li><a href="#numeric-features-by-weight-status-category" id="toc-numeric-features-by-weight-status-category" class="nav-link" data-scroll-target="#numeric-features-by-weight-status-category"><span class="header-section-number">3.2.3</span> Numeric features by weight-status category</a></li>
+  <li><a href="#categorical-features" id="toc-categorical-features" class="nav-link" data-scroll-target="#categorical-features"><span class="header-section-number">3.2.4</span> Categorical features</a></li>
+  </ul></li>
   <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis"><span class="header-section-number">3.3</span> Analysis</a>
   <ul class="collapse">
   <li><a href="#preprocessing" id="toc-preprocessing" class="nav-link" data-scroll-target="#preprocessing"><span class="header-section-number">3.3.1</span> Preprocessing</a></li>
@@ -2301,6 +2307,8 @@ main p, main li { text-align: justify; hyphens: auto; }
 <section id="exploratory-data-analysis" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="exploratory-data-analysis"><span class="header-section-number">3.2</span> Exploratory data analysis</h2>
 <p>This section describes how we explored the training data. We first summarized the numeric features in the training set (<a href="#tbl-numeric-summary" class="quarto-xref">Table 1</a>), checked the balance of the seven weight-status categories (<a href="#fig-class-balance" class="quarto-xref">Figure 1</a>), and compared the distribution of each feature across categories (<a href="#fig-numeric-by-class" class="quarto-xref">Figure 2</a> and <a href="#fig-categorical-by-class" class="quarto-xref">Figure 3</a>).</p>
+<section id="numeric-features" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="numeric-features"><span class="header-section-number">3.2.1</span> Numeric Features</h3>
 <p>The numeric features other than age are answers to multiple-choice survey questions <span class="citation" data-cites="mendoza2019">(<a href="#ref-mendoza2019" role="doc-biblioref"><span class="nocase">Mendoza Palechor and de la Hoz Manotas</span> 2019</a>)</span>. The dataset stores them as numbers, from the first answer option (lowest value) to the last:</p>
 <ul>
 <li><strong>Vegetable consumption frequency:</strong> 1 to 3, from never to always.</li>
@@ -2422,6 +2430,10 @@ Table 1: Summary statistics of the numeric features in the training set.
 </figure>
 </div>
 </div>
+<p>Age is right-skewed: most participants are in their late teens or twenties, with a few much older people. The other numeric features use short scales (see <a href="#tbl-numeric-summary" class="quarto-xref">Table 1</a>), so their quartiles sit on or between a few whole-number values.</p>
+</section>
+<section id="class-balance" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="class-balance"><span class="header-section-number">3.2.2</span> Class Balance</h3>
 <div id="fig-class-balance" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-class-balance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2432,6 +2444,10 @@ Figure 1: Number of training-set observations in each weight-status category.
 </figcaption>
 </figure>
 </div>
+<p>All seven weight-status categories make up between 12.8% and 16.8% of the training set (<a href="#fig-class-balance" class="quarto-xref">Figure 1</a>), so no category dominates.</p>
+</section>
+<section id="numeric-features-by-weight-status-category" class="level3" data-number="3.2.3">
+<h3 data-number="3.2.3" class="anchored" data-anchor-id="numeric-features-by-weight-status-category"><span class="header-section-number">3.2.3</span> Numeric features by weight-status category</h3>
 <div id="fig-numeric-by-class" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-numeric-by-class-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2442,6 +2458,10 @@ Figure 2: Distributions of the numeric features in the training set by weight-s
 </figcaption>
 </figure>
 </div>
+<p><a href="#fig-numeric-by-class" class="quarto-xref">Figure 2</a> shows that the categories differ most in age and physical activity frequency. Obesity type III and insufficient weight are younger, and obesity type III reports less physical activity than the other categories. Daily water intake, the number of main meals and time using technology devices overlap heavily between categories. Obesity type III also has almost no spread in vegetable consumption and number of main meals, which looks like an effect of the synthetic records.</p>
+</section>
+<section id="categorical-features" class="level3" data-number="3.2.4">
+<h3 data-number="3.2.4" class="anchored" data-anchor-id="categorical-features"><span class="header-section-number">3.2.4</span> Categorical features</h3>
 <div id="fig-categorical-by-class" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-categorical-by-class-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2452,7 +2472,9 @@ Figure 3: Proportion of training-set observations classified as Obesity Type II
 </figcaption>
 </figure>
 </div>
-<p>Exploratory data analysis shows that age, physical activity frequency, gender and family history of overweight vary most across weight-status categories, while most other features overlap considerably between categories. The seven categories are roughly balanced. Obesity Type III stands out as almost all of these observations are female, report a family history of overweight and give the same answers on several survey questions, which likely reflects the synthetic records in the data set and may make this category unusually easy to predict.</p>
+<p><a href="#fig-categorical-by-class" class="quarto-xref">Figure 3</a> shows, for each level of a categorical feature, the share of observations that are obesity type III. Almost all obesity type III observations are female, report a family history of overweight, do not monitor calories, do not smoke, and drink alcohol only “sometimes”. This likely reflects the synthetic records and may make this category unusually easy to predict.</p>
+<p>Overall, no single feature separates the categories, so the models need to combine several features.</p>
+</section>
 </section>
 <section id="analysis" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="analysis"><span class="header-section-number">3.3</span> Analysis</h2>
